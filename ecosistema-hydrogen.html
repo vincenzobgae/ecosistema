@@ -1,0 +1,4465 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const saved = localStorage.getItem("eco-hydrogen-scheme");
+  if (saved === "light" || saved === "dark") {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+  }
+} catch (_) {}
+</script>
+<title>Ecosistema Trofico, Sesso &amp; Strategie Riproduttive — Simulazione Scientifica (Hydrogen)</title>
+<style>
+  @layer reset, tokens, layout, components, overlays, utilities;
+
+  @layer reset {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    h1, h2, h3, p, ul, ol, figure, figcaption {
+      margin: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+  }
+
+  @layer tokens {
+    :root {
+      color-scheme: light dark;
+
+      /* Light / Dark adaptive surface & typography tokens */
+      --bg-app-light: #eef3f0;
+      --bg-app-dark: #0a1014;
+      --surface-panel-light: #ffffff;
+      --surface-panel-dark: #111921;
+      --surface-subtle-light: #f4f7f5;
+      --surface-subtle-dark: #16212c;
+      --surface-inset-light: #e5ece8;
+      --surface-inset-dark: #0c1319;
+
+      --border-strong-light: #a8bdb1;
+      --border-strong-dark: #2c4050;
+      --border-soft-light: #cfddd5;
+      --border-soft-dark: #21313f;
+
+      --text-main-light: #10211a;
+      --text-main-dark: #ebf4f0;
+      --text-muted-light: #425c50;
+      --text-muted-dark: #9cb5aa;
+
+      --brand-light: #0f766e;
+      --brand-dark: #2dd4bf;
+      --brand-contrast-light: #ffffff;
+      --brand-contrast-dark: #042f2e;
+
+      /* Biological semantic colors (high-contrast in both schemes) */
+      --prey-male-light: #047857;
+      --prey-male-dark: #34d399;
+      --prey-female-light: #0d9488;
+      --prey-female-dark: #2dd4bf;
+      --pred-male-light: #be123c;
+      --pred-male-dark: #fb7185;
+      --pred-female-light: #be185d;
+      --pred-female-dark: #f472b6;
+      --plant-light: #3f6212;
+      --plant-dark: #a3e635;
+      --gestation-light: #b45309;
+      --gestation-dark: #fbbf24;
+      --info-light: #0369a1;
+      --info-dark: #38bdf8;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+
+      --bg-app: var(--bg-app-light);
+      --surface-panel: var(--surface-panel-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --surface-inset: var(--surface-inset-light);
+      --border-strong: var(--border-strong-light);
+      --border-soft: var(--border-soft-light);
+      --text-main: var(--text-main-light);
+      --text-muted: var(--text-muted-light);
+      --brand: var(--brand-light);
+      --brand-contrast: var(--brand-contrast-light);
+      --c-prey-m: var(--prey-male-light);
+      --c-prey-f: var(--prey-female-light);
+      --c-pred-m: var(--pred-male-light);
+      --c-pred-f: var(--pred-female-light);
+      --c-plant: var(--plant-light);
+      --c-gestation: var(--gestation-light);
+      --c-info: var(--info-light);
+      --c-danger: var(--danger-light);
+
+      --focus-ring: 3px solid var(--c-info);
+      --scrollbar-thumb: #6f867b;
+      --scrollbar-track: #dde6e1;
+
+      @media (prefers-color-scheme: dark) {
+        --bg-app: var(--bg-app-dark);
+        --surface-panel: var(--surface-panel-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --surface-inset: var(--surface-inset-dark);
+        --border-strong: var(--border-strong-dark);
+        --border-soft: var(--border-soft-dark);
+        --text-main: var(--text-main-dark);
+        --text-muted: var(--text-muted-dark);
+        --brand: var(--brand-dark);
+        --brand-contrast: var(--brand-contrast-dark);
+        --c-prey-m: var(--prey-male-dark);
+        --c-prey-f: var(--prey-female-dark);
+        --c-pred-m: var(--pred-male-dark);
+        --c-pred-f: var(--pred-female-dark);
+        --c-plant: var(--plant-dark);
+        --c-gestation: var(--gestation-dark);
+        --c-info: var(--info-dark);
+        --c-danger: var(--danger-dark);
+        --scrollbar-thumb: #4b6574;
+        --scrollbar-track: #141e27;
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg-app: light-dark(var(--bg-app-light), var(--bg-app-dark));
+        --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --surface-inset: light-dark(var(--surface-inset-light), var(--surface-inset-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --border-soft: light-dark(var(--border-soft-light), var(--border-soft-dark));
+        --text-main: light-dark(var(--text-main-light), var(--text-main-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-contrast: light-dark(var(--brand-contrast-light), var(--brand-contrast-dark));
+        --c-prey-m: light-dark(var(--prey-male-light), var(--prey-male-dark));
+        --c-prey-f: light-dark(var(--prey-female-light), var(--prey-female-dark));
+        --c-pred-m: light-dark(var(--pred-male-light), var(--pred-male-dark));
+        --c-pred-f: light-dark(var(--pred-female-light), var(--pred-female-dark));
+        --c-plant: light-dark(var(--plant-light), var(--plant-dark));
+        --c-gestation: light-dark(var(--gestation-light), var(--gestation-dark));
+        --c-info: light-dark(var(--info-light), var(--info-dark));
+        --c-danger: light-dark(var(--danger-light), var(--danger-dark));
+        --scrollbar-thumb: light-dark(#6f867b, #4b6574);
+        --scrollbar-track: light-dark(#dde6e1, #141e27);
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    html {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      accent-color: var(--brand);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+  }
+
+  @layer layout {
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      max-width: 1620px;
+      margin-inline: auto;
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding: 0.7rem 1.15rem;
+      background: var(--surface-panel);
+      border-block-end: 1px solid var(--border-strong);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      inline-size: 2.4rem;
+      block-size: 2.4rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e, #0369a1);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.3);
+    }
+
+    .brand-titles h1 {
+      font-size: clamp(1rem, 1.3vw, 1.22rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .edition-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.16rem 0.48rem;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--brand) 16%, transparent);
+      border: 1px solid color-mix(in oklab, var(--brand) 45%, transparent);
+      color: var(--brand);
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-block-start: 0.12rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.62fr) minmax(350px, 1fr);
+      gap: 0.9rem;
+      padding: 0.9rem 1.15rem 1.15rem;
+      align-items: start;
+    }
+
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      min-inline-size: 0;
+    }
+
+    .control-sidebar {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .workspace {
+        padding: 0.65rem;
+      }
+      .app-header {
+        padding: 0.65rem 0.75rem;
+      }
+    }
+  }
+
+  @layer components {
+    /* Status pill */
+    .regime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .regime-dot {
+      inline-size: 0.56rem;
+      block-size: 0.56rem;
+      border-radius: 50%;
+      background: var(--c-prey-m);
+      flex-shrink: 0;
+    }
+
+    .regime-pill[data-severity="warn"] {
+      border-color: var(--c-gestation);
+    }
+    .regime-pill[data-severity="warn"] .regime-dot {
+      background: var(--c-gestation);
+    }
+    .regime-pill[data-severity="danger"] {
+      border-color: var(--c-danger);
+    }
+    .regime-pill[data-severity="danger"] .regime-dot {
+      background: var(--c-danger);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: 2.15rem;
+      padding: 0.38rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-inset);
+      border-color: var(--brand);
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-contrast);
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn.compact {
+      min-block-size: 1.9rem;
+      padding: 0.28rem 0.62rem;
+      font-size: 0.76rem;
+    }
+
+    .btn[aria-pressed="true"] {
+      background: color-mix(in oklab, var(--brand) 18%, var(--surface-panel));
+      border-color: var(--brand);
+      color: var(--brand);
+      box-shadow: inset 0 0 0 1px var(--brand);
+    }
+
+    .btn-prey {
+      border-color: color-mix(in oklab, var(--c-prey-m) 55%, var(--border-strong));
+      color: var(--c-prey-m);
+    }
+
+    .btn-pred {
+      border-color: color-mix(in oklab, var(--c-pred-m) 55%, var(--border-strong));
+      color: var(--c-pred-m);
+    }
+
+    .btn-warn {
+      border-color: color-mix(in oklab, var(--c-gestation) 55%, var(--border-strong));
+      color: var(--c-gestation);
+    }
+
+    /* Stage toolbar & habitat card */
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+    }
+
+    .toolbar-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .segmented-bar {
+      display: inline-flex;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      background: var(--surface-inset);
+    }
+
+    .segmented-bar button {
+      border: 0;
+      border-inline-end: 1px solid var(--border-soft);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.3rem 0.55rem;
+      min-block-size: 1.9rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .segmented-bar button:last-child {
+      border-inline-end: 0;
+    }
+
+    .segmented-bar button[aria-pressed="true"] {
+      background: var(--brand);
+      color: var(--brand-contrast);
+    }
+
+    .habitat-card {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 0.65rem;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .canvas-viewport {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #1e3329;
+      background: #0d1814;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+
+    #habitatCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    /* Inspector Floating Card inside habitat */
+    .bio-inspector {
+      position: absolute;
+      inset-block-start: 0.65rem;
+      inset-inline-end: 0.65rem;
+      inline-size: min(286px, calc(100% - 1.3rem));
+      background: rgba(11, 20, 17, 0.92);
+      color: #edf7f2;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px;
+      padding: 0.65rem 0.78rem;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      z-index: 5;
+    }
+
+    .bio-inspector[hidden] {
+      display: none;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-block-end: 0.35rem;
+      margin-block-end: 0.4rem;
+      border-block-end: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .inspector-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.2rem 0.65rem;
+    }
+
+    .inspector-grid dt {
+      color: #9cb5aa;
+    }
+
+    .inspector-grid dd {
+      margin: 0;
+      text-align: end;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .habitat-hud-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 780px) {
+      .habitat-hud-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 0.42rem 0.58rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .kpi-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 0.9rem;
+      padding: 0.36rem 0.55rem;
+      background: var(--surface-inset);
+      border-radius: 8px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.9rem;
+      align-items: center;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-weight: 600;
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Accessible Tabs */
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      border-block-end: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      scrollbar-width: none;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      flex: 1 0 auto;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.62rem 0.85rem;
+      min-block-size: 2.5rem;
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: color-mix(in oklab, var(--brand) 6%, transparent);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--brand);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      border-block-end: 3px solid var(--brand);
+    }
+
+    /* Tabpanel rules: never pad/border panel itself when using hidden="until-found" */
+    .tabpanel-inner {
+      padding: 0.8rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Telemetry Chart Deck */
+    .telemetry-deck {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .chart-panel-inner {
+      padding: 0.68rem 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    .chart-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 0.8rem;
+    }
+
+    .chart-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .chart-wrap {
+      position: relative;
+      inline-size: 100%;
+      block-size: 230px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-inset);
+      overflow: hidden;
+    }
+
+    .chart-wrap canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    .chart-caption {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    /* Control Sections & Fieldsets */
+    .control-section {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 0.68rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .preset-btn {
+      text-align: start;
+      padding: 0.44rem 0.56rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-panel);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      min-block-size: 2.5rem;
+    }
+
+    .preset-btn strong {
+      font-size: 0.76rem;
+      line-height: 1.2;
+    }
+
+    .preset-btn span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--brand);
+      background: color-mix(in oklab, var(--brand) 6%, var(--surface-panel));
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      border-color: var(--brand);
+      background: color-mix(in oklab, var(--brand) 12%, var(--surface-panel));
+      box-shadow: inset 0 0 0 1px var(--brand);
+    }
+
+    /* Fieldsets for radio groups */
+    fieldset.radio-group {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 0.45rem 0.55rem;
+      margin: 0;
+      background: var(--surface-panel);
+    }
+
+    fieldset.radio-group legend {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding-inline: 0.3rem;
+      color: var(--text-muted);
+    }
+
+    .radio-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .radio-pill {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32rem;
+      padding: 0.34rem 0.5rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-block-size: 2rem;
+    }
+
+    .radio-pill:has(:checked) {
+      border-color: var(--brand);
+      background: color-mix(in oklab, var(--brand) 14%, var(--surface-panel));
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .radio-pill input {
+      margin: 0;
+    }
+
+    /* Brand-Consistent Range Sliders (Modern Web Guidance) */
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    .slider-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .slider-label-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .slider-value-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.12rem 0.44rem;
+      border-radius: 6px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .slider-hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    input[type="range"] {
+      --slider-track-size: 0.44rem;
+      --slider-thumb-size: 1.12rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: var(--surface-inset);
+      --slider-fill-color: var(--brand);
+      --slider-thumb-color: var(--surface-panel);
+      --slider-direction: to right;
+
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      -webkit-appearance: none;
+      inline-size: 100%;
+      block-size: 1.75rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc(
+        (var(--slider-track-size) - var(--slider-thumb-size)) / 2 - 1px
+      );
+      border: 2.5px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    input[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2.5px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Tradeoff readout box */
+    .tradeoff-box {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.35rem 0.6rem;
+      padding: 0.48rem 0.6rem;
+      border-radius: 8px;
+      background: var(--surface-panel);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.72rem;
+    }
+
+    .tradeoff-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.3rem;
+      color: var(--text-muted);
+    }
+
+    .tradeoff-item strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-main);
+    }
+
+    /* Live Narrator Card */
+    .narrator-card {
+      background: color-mix(in oklab, var(--c-info) 8%, var(--surface-subtle));
+      border-inline-start: 4px solid var(--c-info);
+      border-radius: 0 10px 10px 0;
+      padding: 0.68rem 0.8rem;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .narrator-card strong {
+      font-size: 0.83rem;
+    }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      padding: 0.34rem 0.42rem;
+      border-block-end: 1px solid var(--border-soft);
+      text-align: start;
+    }
+
+    .metrics-table td:last-child {
+      text-align: end;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    /* Accessible Accordion (<details>) */
+    .eco-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .eco-accordion details {
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .eco-accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .eco-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .eco-accordion summary::before {
+      content: "";
+      inline-size: 0.55rem;
+      block-size: 0.55rem;
+      flex-shrink: 0;
+      background-color: currentColor;
+      clip-path: polygon(15% 0%, 100% 50%, 15% 100%);
+      rotate: 0deg;
+    }
+
+    .eco-accordion details[open] > summary::before {
+      rotate: 90deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .eco-accordion summary::before {
+        transition: rotate 0.2s ease;
+      }
+
+      .eco-accordion details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+        transition: block-size 0.26s ease, content-visibility 0.26s ease allow-discrete;
+      }
+
+      .eco-accordion details:not([open])::details-content {
+        block-size: 0;
+      }
+    }
+
+    .accordion-body {
+      padding: 0 0.75rem 0.68rem;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .accordion-body strong {
+      color: var(--text-main);
+    }
+
+    /* Toggletip Trigger Button */
+    .tip-btn {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.18rem;
+      block-size: 1.18rem;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-panel);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .tip-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    /* Focus rings */
+    :where(button, input, select, summary, a, [tabindex="0"]):focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .tab-btn,
+      .radio-pill,
+      .preset-btn {
+        min-block-size: 40px;
+      }
+      .tip-btn {
+        inline-size: 24px;
+        block-size: 24px;
+      }
+      input[type="range"] {
+        block-size: 2.3rem;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .habitat-card,
+      .control-sidebar,
+      .telemetry-deck,
+      .control-section,
+      .kpi-tile,
+      .regime-pill {
+        border: 1px solid CanvasText;
+      }
+      .tab-btn[aria-selected="true"]::after {
+        border-block-end-color: Highlight;
+      }
+    }
+  }
+
+  @layer overlays {
+    /* Toggletips (popover="hint" / "auto") */
+    [popover].tip-popover {
+      max-inline-size: min(300px, calc(100vw - 24px));
+      padding: 0.58rem 0.72rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--brand);
+      background: var(--surface-panel);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      line-height: 1.44;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    @supports (position-area: block-end) {
+      [popover].tip-popover {
+        inset: auto;
+        margin: 0.3rem;
+        position-area: block-start span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      }
+    }
+
+    @supports not (position-area: block-end) {
+      [popover].tip-popover {
+        position: fixed;
+        inset: auto 12px 12px 12px;
+        margin: auto;
+        inline-size: min(360px, calc(100vw - 24px));
+      }
+    }
+
+    /* Appearance settings popover */
+    #appearancePopover {
+      padding: 0.75rem 0.85rem;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-panel);
+      color: var(--text-main);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      max-inline-size: 270px;
+    }
+
+    #appearancePopover:where(:popover-open, .\:popover-open) {
+      display: block;
+    }
+
+    @supports (position-area: block-end) {
+      #appearancePopover {
+        inset: auto;
+        margin-block-start: 0.35rem;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline;
+      }
+    }
+
+    .appearance-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-block-end: 0.45rem;
+    }
+
+    /* Native Modal Dialog */
+    dialog#theoryDialog {
+      margin: auto;
+      max-inline-size: min(820px, calc(100vw - 24px));
+      max-block-size: min(86dvh, 780px);
+      inline-size: 100%;
+      padding: 0;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--surface-panel);
+      color: var(--text-main);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    dialog#theoryDialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#theoryDialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog#theoryDialog::backdrop {
+      background: rgba(6, 12, 16, 0.62);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      border-block-end: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .dialog-head h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .dialog-body {
+      padding: 1rem 1.2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .dialog-body h3 {
+      font-size: 0.94rem;
+      color: var(--brand);
+      margin-block-end: 0.2rem;
+    }
+
+    .eq-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      overflow-x: auto;
+    }
+
+    .dialog-foot {
+      padding: 0.72rem 1.15rem;
+      border-block-start: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+
+  @layer utilities {
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-block-start: 0.5rem;
+      inset-inline-start: 0.5rem;
+      z-index: 999;
+      padding: 0.5rem 0.85rem;
+      background: var(--brand);
+      color: var(--brand-contrast);
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  }
+</style>
+</head>
+<body>
+<a href="#main-sim" class="skip-link visually-hidden">Salta alla simulazione dell'ecosistema</a>
+<div id="srLiveRegion" class="visually-hidden" aria-live="polite"></div>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22c4-4 6-8 6-12a6 6 0 1 0-12 0c0 4 2 8 6 12Z"/>
+          <circle cx="12" cy="10" r="2.2"/>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <h1>
+          <span>Laboratorio Ecologico: Dinamica Trofica, Sesso &amp; Strategie r/K</span>
+          <span class="edition-badge">Hydrogen Lab</span>
+        </h1>
+        <p class="brand-subtitle">Modello multi-agente a bilancio energetico · Crescita logistica vegetale · Risposte di Holling I/II/III · Biologia sessuale ed effetto Allee</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div id="regimePill" class="regime-pill" data-severity="ok">
+        <span class="regime-dot" aria-hidden="true"></span>
+        <span id="regimeText">Equilibrio Dinamico · Giorno 0</span>
+      </div>
+
+      <button type="button" id="appearanceBtn" class="btn compact" popovertarget="appearancePopover" aria-label="Impostazioni tema visivo">
+        <span aria-hidden="true">◐</span> Aspetto
+      </button>
+
+      <button type="button" id="openTheoryBtn" class="btn compact" command="show-modal" commandfor="theoryDialog">
+        <span aria-hidden="true">📐</span> Equazioni &amp; Modello
+      </button>
+
+      <button type="button" id="resetBtn" class="btn compact">
+        <span aria-hidden="true">↺</span> Ripristina
+      </button>
+    </div>
+  </header>
+
+  <main id="main-sim" class="workspace">
+    <!-- LEFT COLUMN: Habitat Stage + Real-Time Scientific Plots -->
+    <div class="stage-column">
+      <div class="stage-toolbar" role="toolbar" aria-label="Controlli della simulazione e strumenti sul bioma">
+        <div class="toolbar-cluster">
+          <button type="button" id="playPauseBtn" class="btn primary compact">Pausa</button>
+          <button type="button" id="stepBtn" class="btn compact" title="Avanza di 1 giorno ecologico">+1 Giorno</button>
+          <div class="segmented-bar" role="group" aria-label="Velocità temporale">
+            <button type="button" class="speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+            <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" class="speed-btn" data-speed="2" aria-pressed="false">2×</button>
+            <button type="button" class="speed-btn" data-speed="4" aria-pressed="false">4×</button>
+          </div>
+        </div>
+
+        <div class="toolbar-cluster" role="group" aria-label="Strumento click sul bioma">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Click bioma:</span>
+          <button type="button" class="btn compact tool-btn" data-tool="inspect" aria-pressed="true">🔍 Ispeziona</button>
+          <button type="button" class="btn compact btn-prey tool-btn" data-tool="addPrey" aria-pressed="false">+Prede (♂♀)</button>
+          <button type="button" class="btn compact btn-pred tool-btn" data-tool="addPred" aria-pressed="false">+Predatori (♂♀)</button>
+          <button type="button" class="btn compact tool-btn" data-tool="fertilize" aria-pressed="false">🌿 Nutrienti</button>
+        </div>
+      </div>
+
+      <figure class="habitat-card">
+        <div class="canvas-viewport">
+          <canvas id="habitatCanvas" width="960" height="540" aria-label="Simulazione spaziale dell'ecosistema con vegetazione, prede, predatori e rifugi"></canvas>
+
+          <aside id="bioInspector" class="bio-inspector" hidden aria-label="Scheda biologica individuo selezionato">
+            <div class="inspector-head">
+              <span id="inspTitle">Individuo</span>
+              <button type="button" id="inspCloseBtn" class="inspector-close" aria-label="Chiudi ispettore individuo">✕</button>
+            </div>
+            <dl class="inspector-grid">
+              <dt>Specie / Sesso</dt><dd id="inspSpeciesSex">—</dd>
+              <dt>Stadio / Età</dt><dd id="inspStageAge">—</dd>
+              <dt>Comportamento</dt><dd id="inspBehavior">—</dd>
+              <dt>Energia</dt><dd id="inspEnergy">—</dd>
+              <dt>Strategia / Parto</dt><dd id="inspStrategy">—</dd>
+              <dt>Stato Riprod.</dt><dd id="inspRepro">—</dd>
+              <dt>Figli / Immunità</dt><dd id="inspGenetics">—</dd>
+            </dl>
+          </aside>
+        </div>
+
+        <div class="habitat-hud-strip" aria-label="Telemetria istantanea dell'ecosistema">
+          <div class="kpi-tile">
+            <span class="kpi-label">Produttori (Erba)</span>
+            <span class="kpi-num" id="kpiVegPct" style="color: var(--c-plant);">100%</span>
+            <span class="kpi-sub" id="kpiVegSub">Biomassa: —</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Prede (Erbivori)</span>
+            <span class="kpi-num" id="kpiPreyTotal" style="color: var(--c-prey-m);">0</span>
+            <span class="kpi-sub" id="kpiPreyBreakdown">♂0 · ♀0 · Gravide 0</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Predatori (Carnivori)</span>
+            <span class="kpi-num" id="kpiPredTotal" style="color: var(--c-pred-m);">0</span>
+            <span class="kpi-sub" id="kpiPredBreakdown">♂0 · ♀0 · Gravide 0</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Predazione f(N)</span>
+            <span class="kpi-num" id="kpiPredRate" style="color: var(--c-info);">0.00/g</span>
+            <span class="kpi-sub" id="kpiPredRateSub">Saturazione: 0%</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Sesso &amp; Genetica</span>
+            <span class="kpi-num" id="kpiNe" style="color: var(--c-gestation);">Nₑ 0</span>
+            <span class="kpi-sub" id="kpiGenDiv">Diversità Hₑ: 0.00</span>
+          </div>
+        </div>
+
+        <figcaption class="legend-bar">
+          <div class="legend-items">
+            <span class="legend-chip"><span style="color:var(--c-plant);">●</span> Erba/Nutrienti</span>
+            <span class="legend-chip"><span style="color:var(--c-prey-m);">▲</span> Prede ♂ (corna)</span>
+            <span class="legend-chip"><span style="color:var(--c-prey-f);">●</span> Prede ♀</span>
+            <span class="legend-chip"><span style="color:var(--c-pred-m);">◆</span> Predatori ♂/♀</span>
+            <span class="legend-chip"><span style="color:var(--c-gestation);">◯</span> Gestazione</span>
+            <span class="legend-chip"><span style="color:#a855f7;">◈</span> Infezione</span>
+          </div>
+          <div class="layer-toggles">
+            <label class="check-inline" for="chkShowSex"><input type="checkbox" id="chkShowSex" checked><span>Simboli ♂/♀</span></label>
+            <label class="check-inline" for="chkShowVectors"><input type="checkbox" id="chkShowVectors"><span>Vettori &amp; Percezione</span></label>
+            <label class="check-inline" for="chkShowRefuges"><input type="checkbox" id="chkShowRefuges" checked><span>Rifugi &amp; Suolo</span></label>
+          </div>
+        </figcaption>
+      </figure>
+
+      <!-- Real-Time Scientific Charts Deck -->
+      <section class="telemetry-deck" aria-label="Grafici scientifici in tempo reale">
+        <div class="tablist" id="chartTablist" focusgroup="tablist nomemory" role="tablist" aria-label="Seleziona grafico ecologico">
+          <button type="button" id="tabChartTime" class="tab-btn" role="tab" aria-selected="true" focusgroupstart data-chart="time">1. Dinamica N(t)</button>
+          <button type="button" id="tabChartPhase" class="tab-btn" role="tab" aria-selected="false" data-chart="phase">2. Spazio delle Fasi</button>
+          <button type="button" id="tabChartHolling" class="tab-btn" role="tab" aria-selected="false" data-chart="holling">3. Curva di Predazione (Holling)</button>
+          <button type="button" id="tabChartPyramid" class="tab-btn" role="tab" aria-selected="false" data-chart="pyramid">4. Piramide Trofica &amp; Sessi</button>
+        </div>
+
+        <div id="panelChartTime" role="tabpanel" aria-labelledby="tabChartTime" tabindex="0">
+          <div class="chart-panel-inner">
+            <div class="chart-header-row">
+              <span class="chart-title">Popolazioni nel Tempo (Sfasamento Trofico Lotka-Volterra)</span>
+              <label class="check-inline" for="chkChartSexSplit">
+                <input type="checkbox" id="chkChartSexSplit">
+                <span>Mostra curve separate ♂ / ♀</span>
+              </label>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCanvasTime" aria-label="Grafico temporale di vegetazione, prede e predatori"></canvas>
+            </div>
+            <p class="chart-caption">Osserva lo <strong>sfasamento temporale</strong>: l'abbondanza di vegetazione alimenta il picco delle prede, che a sua volta alimenta i predatori; l'eccesso di predatori abbatte le prede, causando il successivo declino dei predatori e il recupero della flora.</p>
+          </div>
+        </div>
+
+        <div id="panelChartPhase" role="tabpanel" aria-labelledby="tabChartPhase" hidden="until-found">
+          <div class="chart-panel-inner">
+            <div class="chart-header-row">
+              <span class="chart-title">Ritratto delle Fasi: Predatori N_pred vs Prede N_prede</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCanvasPhase" aria-label="Diagramma delle fasi tra densità di prede e densità di predatori"></canvas>
+            </div>
+            <p class="chart-caption">Ogni orbita antioraria rappresenta un <strong>ciclo ecologico completo</strong>. Un anello chiuso indica un ciclo limite stabile; una spirale verso l'interno mostra convergenza all'equilibrio; una spirale espansiva rivela destabilizzazione (es. Paradosso dell'Arricchimento).</p>
+          </div>
+        </div>
+
+        <div id="panelChartHolling" role="tabpanel" aria-labelledby="tabChartHolling" hidden="until-found">
+          <div class="chart-panel-inner">
+            <div class="chart-header-row">
+              <span class="chart-title">Risposta Funzionale di Holling: Tasso di Predazione f(N) vs Densità Prede</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCanvasHolling" aria-label="Confronto tra curva teorica di Holling e catture empiriche per predatore"></canvas>
+            </div>
+            <p class="chart-caption">La curva tratteggiata mostra il modello teorico attivo (<strong>Tipo I</strong> lineare, <strong>Tipo II</strong> saturante per tempo di manipolazione h, o <strong>Tipo III</strong> sigmoideo con rifugi); i punti mostrano le catture reali per predatore/giorno nella simulazione.</p>
+          </div>
+        </div>
+
+        <div id="panelChartPyramid" role="tabpanel" aria-labelledby="tabChartPyramid" hidden="until-found">
+          <div class="chart-panel-inner">
+            <div class="chart-header-row">
+              <span class="chart-title">Piramide Energetica di Lindeman &amp; Struttura Demografica (Età/Sesso)</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCanvasPyramid" aria-label="Piramide trofica della biomassa e piramide demografica per sesso ed età"></canvas>
+            </div>
+            <p class="chart-caption">A sinistra: biomassa ed energia disponibile su ciascun livello trofico (solo ~10% dell'energia passa al livello superiore per la seconda legge della termodinamica). A destra: distribuzione per sesso (♂/♀) e classi d'età (Giovanili, Adulti, Senescenti).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT SIDEBAR: Controls, Reproductive Strategies & Live Analysis -->
+    <aside class="control-sidebar" aria-label="Parametri dell'ecosistema, strategie riproduttive e analisi ecologica">
+      <div class="tablist" id="sideTablist" focusgroup="tablist nomemory" role="tablist" aria-label="Sezioni di controllo scientifico">
+        <button type="button" id="tabSideEco" class="tab-btn" role="tab" aria-selected="true" focusgroupstart data-side="eco">1. Trofismo &amp; Predazione</button>
+        <button type="button" id="tabSideRepro" class="tab-btn" role="tab" aria-selected="false" data-side="repro">2. Sesso &amp; Strategie r/K</button>
+        <button type="button" id="tabSideAnalysis" class="tab-btn" role="tab" aria-selected="false" data-side="analysis">3. Analisi Live &amp; Guida</button>
+      </div>
+
+      <!-- TAB 1: TROFISMO & PREDAZIONE -->
+      <div id="panelSideEco" role="tabpanel" aria-labelledby="tabSideEco">
+        <div class="tabpanel-inner">
+          <section class="control-section" aria-label="Scenari sperimentali preimpostati">
+            <div class="section-heading-row">
+              <h2 class="section-title">Scenari Sperimentali</h2>
+              <button type="button" class="tip-btn" interestfor="tip-scenarios" popovertarget="tip-scenarios" popovertargetaction="show" aria-label="Spiegazione sugli scenari sperimentali">?</button>
+              <div id="tip-scenarios" class="tip-popover" popover="hint">Seleziona un esperimento ecologico classico per osservare come produttività, tasso di predazione, sesso e strategie r/K governano la stabilità o il collasso dell'ecosistema.</div>
+            </div>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="equilibrium" aria-pressed="true">
+                <strong>Equilibrio Lotka-Volterra</strong>
+                <span>Prede r, Predatori K, Holling II</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="paradox" aria-pressed="false">
+                <strong>Paradosso Arricchimento</strong>
+                <span>Troppo cibo destabilizza i cicli</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="rk_inverted" aria-pressed="false">
+                <strong>Strategie r vs K Invertite</strong>
+                <span>Prede K lente vs Predatori r rapidi</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="allee" aria-pressed="false">
+                <strong>Collo Bottiglia &amp; Allee</strong>
+                <span>Monogamia + poche ♀ (15%)</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="parthenogenesis" aria-pressed="false">
+                <strong>Partenogenesi vs Sesso</strong>
+                <span>Cloni ♀ senza maschi (bassa Hₑ)</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="seasonal_holling3" aria-pressed="false">
+                <strong>Stagioni &amp; Holling III</strong>
+                <span>Ciclo 365g + Rifugi salvavita</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="control-section" aria-label="Tasso di predazione variabile e risposta funzionale">
+            <div class="section-heading-row">
+              <h2 class="section-title">Tasso di Predazione Variabile (Holling)</h2>
+              <button type="button" class="tip-btn" interestfor="tip-holling" popovertarget="tip-holling" popovertargetaction="show" aria-label="Spiegazione sulle risposte funzionali di Holling">?</button>
+              <div id="tip-holling" class="tip-popover" popover="hint">In natura il tasso di predazione non è fisso: dipende dal tempo di manipolazione/digestione (h), dai rifugi vegetali e dalla densità delle prede (curva di saturazione Holling II o sigmoidea Holling III).</div>
+            </div>
+
+            <fieldset class="radio-group">
+              <legend>Modello di Risposta Funzionale</legend>
+              <div class="radio-pills">
+                <label class="radio-pill" for="holling1">
+                  <input type="radio" id="holling1" name="hollingType" value="1">
+                  <span>Tipo I (Lineare)</span>
+                </label>
+                <label class="radio-pill" for="holling2">
+                  <input type="radio" id="holling2" name="hollingType" value="2">
+                  <span>Tipo II (Saturaz.)</span>
+                </label>
+                <label class="radio-pill" for="holling3">
+                  <input type="radio" id="holling3" name="hollingType" value="3" checked>
+                  <span>Tipo III (Rifugi)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label-left" for="rngAttackSuccess">Efficienza d'Attacco Base (p₀)</label>
+                <span class="slider-value-chip" id="lblAttackSuccess">56%</span>
+              </div>
+              <input type="range" id="rngAttackSuccess" min="15" max="95" step="1" value="56">
+              <span class="slider-hint">Modulata poi da fame predatore, stanchezza, età preda e copertura vegetale.</span>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <span class="slider-label-left">
+                  <label for="rngHandlingTime">Manipolazione &amp; Digestione (h)</label>
+                  <button type="button" class="tip-btn" interestfor="tip-handling" popovertarget="tip-handling" popovertargetaction="show" aria-label="Spiegazione tempo di manipolazione">?</button>
+                  <div id="tip-handling" class="tip-popover" popover="hint">Tempo medio che un predatore impiega per consumare e digerire una preda catturata prima di poter cacciare di nuovo (attivo in Holling II e III). Genera saturazione ad alte densità.</div>
+                </span>
+                <span class="slider-value-chip" id="lblHandlingTime">2.5 g</span>
+              </div>
+              <input type="range" id="rngHandlingTime" min="0" max="7.5" step="0.2" value="2.5">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label-left" for="rngRefugeCover">Copertura Rifugi Vegetali</label>
+                <span class="slider-value-chip" id="lblRefugeCover">45%</span>
+              </div>
+              <input type="range" id="rngRefugeCover" min="0" max="75" step="5" value="45">
+              <span class="slider-hint">Cespugli e macchie riducono la visibilità delle prede ai predatori (critico in Holling III).</span>
+            </div>
+          </section>
+
+          <section class="control-section" aria-label="Produttività primaria e ambiente">
+            <div class="section-heading-row">
+              <h2 class="section-title">Produttori Primari (Cibo) &amp; Clima</h2>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label-left" for="rngPlantGrowth">Rigenerazione Vegetale (r_V)</label>
+                <span class="slider-value-chip" id="lblPlantGrowth">0.090 /g</span>
+              </div>
+              <input type="range" id="rngPlantGrowth" min="0.020" max="0.160" step="0.005" value="0.090">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label-left" for="rngPlantCapacity">Capacità Portante Suolo (K_V)</label>
+                <span class="slider-value-chip" id="lblPlantCapacity">100%</span>
+              </div>
+              <input type="range" id="rngPlantCapacity" min="40" max="180" step="5" value="100">
+            </div>
+
+            <label class="check-inline" for="chkSeasonality">
+              <input type="checkbox" id="chkSeasonality">
+              <span>Ciclo Stagionale 365g (Modula cibo &amp; predazione tra Estate/Inverno)</span>
+            </label>
+          </section>
+
+          <section class="control-section" aria-label="Interventi biologici diretti">
+            <h2 class="section-title">Interventi Sperimentali Rapidi</h2>
+            <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.4rem;">
+              <button type="button" id="btnAddPrey5" class="btn compact btn-prey">+5 Coppie Prede (♂♀)</button>
+              <button type="button" id="btnAddPred2" class="btn compact btn-pred">+2 Coppie Pred. (♂♀)</button>
+              <button type="button" id="btnAddPreyF4" class="btn compact btn-prey">+4 Prede Solo ♀</button>
+              <button type="button" id="btnAddPreyM4" class="btn compact btn-prey">+4 Prede Solo ♂</button>
+              <button type="button" id="btnPathogen" class="btn compact btn-warn">◈ Patogeno Selettivo</button>
+              <button type="button" id="btnDrought" class="btn compact btn-warn">☀ Ondata di Siccità</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 2: SESSO & STRATEGIE RIPRODUTTIVE -->
+      <div id="panelSideRepro" role="tabpanel" aria-labelledby="tabSideRepro" hidden="until-found">
+        <div class="tabpanel-inner">
+          <!-- PREY REPRODUCTION STRATEGY -->
+          <section class="control-section" aria-label="Strategia riproduttiva delle prede">
+            <div class="section-heading-row">
+              <h2 class="section-title" style="color:var(--c-prey-m);">Strategia Riproduttiva — PREDE</h2>
+              <button type="button" class="tip-btn" interestfor="tip-rk" popovertarget="tip-rk" popovertargetaction="show" aria-label="Spiegazione strategie r vs K">?</button>
+              <div id="tip-rk" class="tip-popover" popover="hint"><strong>Continuum r/K:</strong> Le specie <em>r</em> investono in maturità rapida e cucciolate numerose a basso costo unitario; le specie <em>K</em> investono in pochi figli ben nutriti, lunga gestazione e longevità.</div>
+            </div>
+
+            <fieldset class="radio-group">
+              <legend>Profilo Storia Vitale (r ↔ K)</legend>
+              <div class="radio-pills">
+                <label class="radio-pill" for="preyStratR">
+                  <input type="radio" id="preyStratR" name="preyStrategy" value="r" checked>
+                  <span>Strategia r</span>
+                </label>
+                <label class="radio-pill" for="preyStratMid">
+                  <input type="radio" id="preyStratMid" name="preyStrategy" value="mid">
+                  <span>Intermedia</span>
+                </label>
+                <label class="radio-pill" for="preyStratK">
+                  <input type="radio" id="preyStratK" name="preyStrategy" value="k">
+                  <span>Strategia K</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label-left" for="rngPreyLitter">Prole per Parto (L_prede)</label>
+                <span class="slider-value-chip" id="lblPreyLitter">3 figli</span>
+              </div>
+              <input type="range" id="rngPreyLitter" min="1" max="8" step="1" value="3">
+              <span class="slider-hint">Trade-off Smith-Fretwell: più figli riducono le riserve iniziali di ciascun neonato.</span>
+            </div>
+
+            <fieldset class="radio-group">
+              <legend>Sistema Nuziale / Riproduttivo</legend>
+              <div class="radio-pills">
+                <label class="radio-pill" for="preyMatePoly">
+                  <input type="radio" id="preyMatePoly" name="preyMating" value="polygynous" checked>
+                  <span>Poliginia</span>
+                </label>
+                <label class="radio-pill" for="preyMateMono">
+                  <input type="radio" id="preyMateMono" name="preyMating" value="monogamous">
+                  <span>Monogamia</span>
+                </label>
+                <label class="radio-pill" for="preyMatePartheno">
+                  <input type="radio" id="preyMatePartheno" name="preyMating" value="parthenogenesis">
+                  <span>Partenogenesi ♀</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <span class="slider-label-left">
+                  <label for="rngPreySexRatio">Rapporto Sessi Primario (% ♀)</label>
+                  <button type="button" class="tip-btn" interestfor="tip-fisher" popovertarget="tip-fisher" popovertargetaction="show" aria-label="Principio di Fisher sul rapporto sessi">?</button>
+                  <div id="tip-fisher" class="tip-popover" popover="hint">Il <strong>Principio di Fisher</strong> spiega perché la selezione naturale stabilizza il rapporto 1:1 (50% ♀). Sbilanciandolo puoi osservare crolli di popolazione effettiva Nₑ, specie in monogamia.</div>
+                </span>
+                <span class="slider-value-chip" id="lblPreySexRatio">50% ♀</span>
+              </div>
+              <input type="range" id="rngPreySexRatio" min="15" max="85" step="5" value="50">
+            </div>
+
+            <div class="tradeoff-box" id="preyTradeoffBox">
+              <div class="tradeoff-item"><span>Maturità:</span><strong id="toPreyMat">15 g</strong></div>
+              <div class="tradeoff-item"><span>Gestazione:</span><strong id="toPreyGest">10 g</strong></div>
+              <div class="tradeoff-item"><span>Energia/figlio:</span><strong id="toPreyBaby">36</strong></div>
+              <div class="tradeoff-item"><span>Longevità:</span><strong id="toPreyLife">108 g</strong></div>
+            </div>
+          </section>
+
+          <!-- PREDATOR REPRODUCTION STRATEGY -->
+          <section class="control-section" aria-label="Strategia riproduttiva dei predatori">
+            <div class="section-heading-row">
+              <h2 class="section-title" style="color:var(--c-pred-m);">Strategia Riproduttiva — PREDATORI</h2>
+            </div>
+
+            <fieldset class="radio-group">
+              <legend>Profilo Storia Vitale (r ↔ K)</legend>
+              <div class="radio-pills">
+                <label class="radio-pill" for="predStratK">
+                  <input type="radio" id="predStratK" name="predStrategy" value="k">
+                  <span>Strategia K</span>
+                </label>
+                <label class="radio-pill" for="predStratMid">
+                  <input type="radio" id="predStratMid" name="predStrategy" value="mid" checked>
+                  <span>Intermedia</span>
+                </label>
+                <label class="radio-pill" for="predStratR">
+                  <input type="radio" id="predStratR" name="predStrategy" value="r">
+                  <span>Strategia r</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label-left" for="rngPredLitter">Cuccioli per Parto (L_pred)</label>
+                <span class="slider-value-chip" id="lblPredLitter">1 cucciolo</span>
+              </div>
+              <input type="range" id="rngPredLitter" min="1" max="4" step="1" value="1">
+            </div>
+
+            <fieldset class="radio-group">
+              <legend>Sistema Nuziale</legend>
+              <div class="radio-pills">
+                <label class="radio-pill" for="predMatePoly">
+                  <input type="radio" id="predMatePoly" name="predMating" value="polygynous" checked>
+                  <span>Poliginia</span>
+                </label>
+                <label class="radio-pill" for="predMateMono">
+                  <input type="radio" id="predMateMono" name="predMating" value="monogamous">
+                  <span>Monogamia (Coppia)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="tradeoff-box" id="predTradeoffBox">
+              <div class="tradeoff-item"><span>Maturità:</span><strong id="toPredMat">35 g</strong></div>
+              <div class="tradeoff-item"><span>Gestazione:</span><strong id="toPredGest">21 g</strong></div>
+              <div class="tradeoff-item"><span>Energia/cucc.:</span><strong id="toPredBaby">105</strong></div>
+              <div class="tradeoff-item"><span>Longevità:</span><strong id="toPredLife">214 g</strong></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 3: ANALISI LIVE & GUIDA DIDATTICA -->
+      <div id="panelSideAnalysis" role="tabpanel" aria-labelledby="tabSideAnalysis" hidden="until-found">
+        <div class="tabpanel-inner">
+          <div class="narrator-card" id="liveNarrator">
+            <strong>Diagnosi Ecologica in Tempo Reale</strong>
+            <p id="narratorBody">L'ecosistema è in fase di avvio. Osserva come gli erbivori cercano i pascoli fertili e come la disponibilità vegetale guida la riproduzione prima della pressione predatoria.</p>
+          </div>
+
+          <section class="control-section" aria-label="Bilancio demografico e mortalità">
+            <h2 class="section-title">Bilancio Demografico Cumulativo</h2>
+            <table class="metrics-table">
+              <thead>
+                <tr><th>Parametro Biologico</th><th>Valore</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Nascite Prede / Predatori</td><td id="statBirths">0 / 0</td></tr>
+                <tr><td>Predazioni Riuscite / Fallite</td><td id="statKills">0 / 0</td></tr>
+                <tr><td>Morti Prede (Predaz. / Fame / Età)</td><td id="statPreyDeaths">0 / 0 / 0</td></tr>
+                <tr><td>Morti Pred. (Fame / Età / Patog.)</td><td id="statPredDeaths">0 / 0 / 0</td></tr>
+                <tr><td>Efficienza Trofica Lindeman (P→C)</td><td id="statLindeman">—</td></tr>
+                <tr><td>Rapporto Sessi Operativo Prede (OSR)</td><td id="statOsrPrey">50% ♂</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="eco-accordion" aria-label="Spiegazioni scientifiche dei meccanismi ecologici">
+            <h2 class="section-title" style="padding-inline:0.2rem;">Come Funziona l'Ecosistema (Guida)</h2>
+
+            <details open>
+              <summary>1. Flusso di Energia &amp; Controllo Bottom-Up / Top-Down</summary>
+              <div class="accordion-body">
+                <p>L'energia entra tramite i <strong>produttori primari</strong> (vegetazione) che crescono logisticamente in base a fertilità del suolo e luce stagionale. Gli erbivori assimilano biomassa vegetale, ma solo ~10% dell'energia netta passa ai carnivori (<strong>regola di Lindeman</strong>): per questo i predatori sono sempre molto meno numerosi delle prede.</p>
+                <p>Alla morte, gli organismi rilasciano nutrienti che rigenerano la fertilità locale del suolo (<strong>decomposizione</strong>).</p>
+              </div>
+            </details>
+
+            <details>
+              <summary>2. Perché il Tasso di Predazione è Variabile (Holling)</summary>
+              <div class="accordion-body">
+                <p>Un predatore non cattura prede a ritmo costante: oltre alla propria fame e agilità della preda (giovani e anziani sono più vulnerabili), interviene il <strong>tempo di manipolazione e digestione (h)</strong>:</p>
+                <p><strong>Tipo I:</strong> proporzionale alla densità (irrealistico, nessuna saturazione). <strong>Tipo II:</strong> iperbole saturante (un predatore sazio o impegnato a digerire non caccia). <strong>Tipo III:</strong> curva sigmoidea con <strong>rifugi vegetali</strong> che proteggono le prede rare dall'estinzione.</p>
+              </div>
+            </details>
+
+            <details>
+              <summary>3. Sesso, Effetto Allee &amp; Perché Esiste la Riproduzione Sessuata</summary>
+              <div class="accordion-body">
+                <p>Con riproduzione sessuata, servono due partner maturi ed energeticamente idonei del sesso opposto. Se la densità crolla o il rapporto sessi è sbilanciato (soprattutto in <strong>monogamia</strong>), gli incontri falliscono: è l'<strong>Effetto Allee</strong>, che accelera l'estinzione.</p>
+                <p>Con la <strong>partenogenesi</strong> sparisce il "costo dei maschi" (crescita 2×), ma scompare anche la ricombinazione genetica, riducendo l'eterozigosi immunitaria (Hₑ) contro patogeni e stress.</p>
+              </div>
+            </details>
+
+            <details>
+              <summary>4. Strategie Riproduttive r vs K</summary>
+              <div class="accordion-body">
+                <p>Ogni madre dispone di un budget energetico finito (<strong>trade-off di Smith-Fretwell</strong>). Gli <strong>r-strateghi</strong> massimizzano la quantità (maturità precoce, molti figli con piccole riserve), dominando ambienti instabili. I <strong>K-strateghi</strong> massimizzano la qualità (pochi cuccioli ben provvisti, cure prolungate, lunga vita), ottimizzando la persistenza vicino alla capacità portante.</p>
+              </div>
+            </details>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Appearance Popover (3-state light/dark/system control inside settings surface) -->
+<div id="appearancePopover" popover="auto" role="dialog" aria-label="Preferenza tema cromatico">
+  <div class="appearance-title">Tema dell'Interfaccia</div>
+  <div class="radio-pills" role="radiogroup" aria-label="Seleziona tema">
+    <label class="radio-pill" for="themeSystem">
+      <input type="radio" id="themeSystem" name="themeChoice" value="system" checked>
+      <span id="themeSystemLabel">Sistema</span>
+    </label>
+    <label class="radio-pill" for="themeLight">
+      <input type="radio" id="themeLight" name="themeChoice" value="light">
+      <span>Chiaro</span>
+    </label>
+    <label class="radio-pill" for="themeDark">
+      <input type="radio" id="themeDark" name="themeChoice" value="dark">
+      <span>Scuro</span>
+    </label>
+  </div>
+</div>
+
+<!-- Native Modal Dialog: Mathematical & Ecological Model -->
+<dialog id="theoryDialog" closedby="any" aria-labelledby="theoryDialogTitle">
+  <div class="dialog-head">
+    <h2 id="theoryDialogTitle">Modello Scientifico &amp; Equazioni della Simulazione</h2>
+    <form method="dialog">
+      <button type="submit" class="btn compact" autofocus>Chiudi ✕</button>
+    </form>
+  </div>
+  <div class="dialog-body">
+    <section>
+      <h3>1. Produttori Primari: Crescita Logistica Spaziale &amp; Decomposizione</h3>
+      <p>L'habitat è suddiviso in una griglia di 24×14 celle ecologiche con fertilità del suolo <em>Q<sub>ij</sub></em> e copertura arbustiva rifugio <em>C<sub>ij</sub></em>. La biomassa vegetale <em>B<sub>ij</sub></em> rigenera seguendo l'equazione di Verhulst modulata dal fattore stagionale <em>S(t)</em> e arricchita dalla decomposizione degli organismi deceduti:</p>
+      <div class="eq-box">dB_ij / dt = r_V · S(t) · (B_ij + B_seed) · (1 − B_ij / (K_V · Q_ij)) + Φ_decomp,ij</div>
+    </section>
+
+    <section>
+      <h3>2. Tasso di Predazione Variabile: Risposte Funzionali di Holling</h3>
+      <p>Il numero medio di prede catturate per predatore per giorno <em>f(N)</em> non è costante, ma dipende dalla densità delle prede <em>N</em>, dal tasso di attacco effettivo <em>a(N, C, E)</em> (modulato da fame, età/vulnerabilità e rifugi) e dal tempo di manipolazione e digestione <em>h</em>:</p>
+      <div class="eq-box">
+        Tipo I:   f(N) = a · N  (h = 0, lineare)<br>
+        Tipo II:  f(N) = (a · N) / (1 + a · h · N)  (saturazione per digestione h)<br>
+        Tipo III: f(N) = (a · N²) / (N₀² + (1 + a · h · N₀²) · N²)  (sigmoidea con rifugi)
+      </div>
+    </section>
+
+    <section>
+      <h3>3. Bilancio Energetico Individuale &amp; Trade-off Riproduttivo r/K</h3>
+      <p>Ogni individuo aggiorna la propria riserva energetica <em>E</em> secondo assimilazione trofica, metabolismo basale, costo della fuga/inseguimento e costo gestazionale. L'energia iniziale di ciascun neonato segue il principio di allocazione di Smith-Fretwell:</p>
+      <div class="eq-box">E_neonato(L, k) = clamp(E_min, E_max, E_base / L^0.55 + β · k)</div>
+      <p>dove <em>L</em> è il numero di figli per parto e <em>k ∈ [0, 1]</em> è l'indice lungo il continuum <em>r → K</em> (maturità, gestazione e longevità aumentano linearmente con <em>k</em>).</p>
+    </section>
+
+    <section>
+      <h3>4. Biologia Sessuale, Dimensione Effettiva Nₑ &amp; Diversità Genetica Hₑ</h3>
+      <p>Nella riproduzione sessuata gli organismi diploidi ereditano un allele immunitario da ciascun genitore con ricombinazione mendeliana. La dimensione effettiva della popolazione sessuata misura l'impatto dello sbilanciamento tra maschi <em>N_M</em> e femmine <em>N_F</em>:</p>
+      <div class="eq-box">Nₑ = (4 · N_M · N_F) / (N_M + N_F) &nbsp;|&nbsp; Hₑ = 1 − Σ p_i²</div>
+      <p>In <strong>monogamia</strong> le coppie vincolate limitano l'OSR; in <strong>partenogenesi</strong> tutte le femmine clonano il proprio genotipo riducendo <em>Hₑ</em> e rendendo la popolazione uniforme di fronte a un patogeno selettivo.</p>
+    </section>
+  </div>
+  <div class="dialog-foot">
+    <form method="dialog">
+      <button type="submit" class="btn primary">Torna alla Simulazione</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================================
+     1. MODERN WEB GUIDANCE INTERACTION & POLYFILL-FREE PROGRESSIVE HELPERS
+     ========================================================================= */
+
+  // Sync native range sliders with CSS custom properties & accessible valuetext
+  const SLIDER_FORMATTERS = {
+    rngAttackSuccess: (v) => `${Math.round(v)}%`,
+    rngHandlingTime: (v) => `${Number(v).toFixed(1)} g`,
+    rngRefugeCover: (v) => `${Math.round(v)}%`,
+    rngPlantGrowth: (v) => `${Number(v).toFixed(3)} /g`,
+    rngPlantCapacity: (v) => `${Math.round(v)}%`,
+    rngPreyLitter: (v) => `${Math.round(v)} ${Math.round(v) === 1 ? "figlio" : "figli"}`,
+    rngPreySexRatio: (v) => `${Math.round(v)}% ♀`,
+    rngPredLitter: (v) => `${Math.round(v)} ${Math.round(v) === 1 ? "cucciolo" : "cuccioli"}`
+  };
+
+  const SLIDER_LABELS = {
+    rngAttackSuccess: "lblAttackSuccess",
+    rngHandlingTime: "lblHandlingTime",
+    rngRefugeCover: "lblRefugeCover",
+    rngPlantGrowth: "lblPlantGrowth",
+    rngPlantCapacity: "lblPlantCapacity",
+    rngPreyLitter: "lblPreyLitter",
+    rngPreySexRatio: "lblPreySexRatio",
+    rngPredLitter: "lblPredLitter"
+  };
+
+  function syncRangeControl(input) {
+    if (!input) return;
+    input.style.setProperty("--attr-min", input.min || "0");
+    input.style.setProperty("--attr-max", input.max || "100");
+    input.style.setProperty("--control-value", input.value);
+    const fmt = SLIDER_FORMATTERS[input.id];
+    const formatted = fmt ? fmt(input.value) : input.value;
+    input.setAttribute("aria-valuetext", formatted);
+    const lblId = SLIDER_LABELS[input.id];
+    if (lblId) {
+      const lblEl = document.getElementById(lblId);
+      if (lblEl) lblEl.textContent = formatted;
+    }
+  }
+
+  // Tablists (supports native focusgroup where present + full arrow-key fallback)
+  function initTablist(tablistId, onSelect) {
+    const tablist = document.getElementById(tablistId);
+    if (!tablist) return;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const container = tablist.parentElement;
+    const panels = tabs.map((tab) => {
+      const panel = container.querySelector(`[aria-labelledby="${CSS.escape(tab.id)}"]`);
+      return panel;
+    });
+
+    function selectTab(targetTab, moveFocus = false) {
+      tabs.forEach((tab, idx) => {
+        const selected = tab === targetTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.toggleAttribute("focusgroupstart", selected);
+        if (!("focusGroup" in HTMLElement.prototype)) {
+          tab.tabIndex = selected ? 0 : -1;
+        }
+        const panel = panels[idx];
+        if (panel) {
+          if (selected) {
+            panel.removeAttribute("hidden");
+            if (panel.querySelectorAll("button,input,select,a,summary").length === 0) {
+              panel.tabIndex = 0;
+            }
+          } else {
+            panel.setAttribute("hidden", "until-found");
+            panel.removeAttribute("tabindex");
+          }
+        }
+      });
+      targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (moveFocus) targetTab.focus();
+      if (onSelect) onSelect(targetTab);
+    }
+
+    tabs.forEach((tab, idx) => {
+      if (!("focusGroup" in HTMLElement.prototype)) {
+        tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1;
+      }
+      tab.addEventListener("click", () => selectTab(tab, false));
+      tab.addEventListener("keydown", (e) => {
+        let nextIdx = -1;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          selectTab(tabs[nextIdx], true);
+        }
+      });
+
+      const panel = panels[idx];
+      if (panel) {
+        panel.addEventListener("beforematch", () => selectTab(tab, false));
+      }
+    });
+  }
+
+  // Toggletips (interest-triggered-tooltips guide compliance + offline fallback)
+  function initToggletips() {
+    const ownedExpandedTriggers = new Set();
+    const probe = document.createElement("div");
+    let supportsHint = false;
+    if ("popover" in HTMLElement.prototype) {
+      probe.popover = "hint";
+      supportsHint = probe.popover === "hint";
+    }
+
+    document.querySelectorAll('[interestfor]').forEach((trigger) => {
+      const targetId = trigger.getAttribute("interestfor");
+      const hint = document.getElementById(targetId);
+      if (!hint || hint.getAttribute("popover") !== "hint") return;
+
+      if (!hint.hasAttribute("role")) hint.setAttribute("role", "tooltip");
+      if (trigger.hasAttribute("popovertarget") && !trigger.hasAttribute("aria-expanded")) {
+        trigger.setAttribute("aria-expanded", String(hint.matches(":popover-open")));
+        ownedExpandedTriggers.add(trigger);
+      }
+
+      // Hover & focus fallback when native interestfor isn't implemented
+      if (!("interestForElement" in HTMLButtonElement.prototype)) {
+        let hideTimer = null;
+        const showHint = () => {
+          clearTimeout(hideTimer);
+          if ("showPopover" in hint) {
+            if (!supportsHint) hint.setAttribute("popover", "auto");
+            if (!hint.matches(":popover-open")) {
+              try { hint.showPopover(); } catch (_) {}
+            }
+          }
+        };
+        const scheduleHide = () => {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            if ("hidePopover" in hint && hint.matches(":popover-open")) {
+              try { hint.hidePopover(); } catch (_) {}
+            }
+          }, 180);
+        };
+        trigger.addEventListener("pointerenter", showHint);
+        trigger.addEventListener("pointerleave", scheduleHide);
+        trigger.addEventListener("focus", showHint);
+        trigger.addEventListener("blur", scheduleHide);
+        hint.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+        hint.addEventListener("pointerleave", scheduleHide);
+      }
+    });
+
+    if (!supportsHint && "popover" in HTMLElement.prototype) {
+      document.addEventListener("beforetoggle", (event) => {
+        const target = event.target;
+        if (
+          event.newState === "open" &&
+          target.getAttribute("popover") === "hint" &&
+          document.querySelector(`[popovertarget="${CSS.escape(target.id)}"]`)
+        ) {
+          target.popover = "auto";
+        }
+      }, true);
+    }
+
+    document.addEventListener("toggle", (event) => {
+      const pop = event.target;
+      if (!pop || !pop.id) return;
+      document.querySelectorAll(`[interestfor="${CSS.escape(pop.id)}"]`).forEach((trigger) => {
+        if (ownedExpandedTriggers.has(trigger)) {
+          trigger.setAttribute("aria-expanded", String(event.newState === "open"));
+        }
+      });
+    }, { capture: true });
+  }
+
+  // Native Dialog progressive fallbacks (Invoker commands + closedby)
+  function initDialogs() {
+    const dialog = document.getElementById("theoryDialog");
+    const openBtn = document.getElementById("openTheoryBtn");
+    if (openBtn && dialog && !("commandForElement" in HTMLButtonElement.prototype)) {
+      openBtn.addEventListener("click", () => dialog.showModal());
+    }
+    if (dialog && !("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener("pointerup", (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+  }
+
+  // Three-state Color Scheme Toggle inside settings popover (dark-mode-toggle guide)
+  function initThemeToggle() {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const sysLabel = document.getElementById("themeSystemLabel");
+    const radios = Array.from(document.querySelectorAll('input[name="themeChoice"]'));
+
+    function refreshUI() {
+      let stored = null;
+      try { stored = localStorage.getItem("eco-hydrogen-scheme"); } catch (_) {}
+      const effective = stored === "light" || stored === "dark" ? stored : "light dark";
+      meta.content = effective;
+      const sysResolved = mediaDark.matches ? "Scuro" : "Chiaro";
+      if (sysLabel) sysLabel.textContent = `Sistema (${sysResolved})`;
+      radios.forEach((r) => {
+        r.checked = (stored === null && r.value === "system") || (stored === r.value);
+      });
+    }
+
+    radios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        try {
+          if (radio.value === "system") localStorage.removeItem("eco-hydrogen-scheme");
+          else localStorage.setItem("eco-hydrogen-scheme", radio.value);
+        } catch (_) {}
+        refreshUI();
+      });
+    });
+
+    mediaDark.addEventListener("change", refreshUI);
+    window.addEventListener("storage", (e) => {
+      if (e.key === "eco-hydrogen-scheme") refreshUI();
+    });
+    refreshUI();
+  }
+
+  // Live screen reader announcer (debounced)
+  let lastSrAt = 0;
+  function announceLive(message) {
+    const now = performance.now();
+    if (now - lastSrAt < 2500) return;
+    lastSrAt = now;
+    const region = document.getElementById("srLiveRegion");
+    if (region) region.textContent = message;
+  }
+
+  /* =========================================================================
+     2. SCIENTIFIC ECOSYSTEM SIMULATION ENGINE
+     ========================================================================= */
+
+  const WORLD_W = 960;
+  const WORLD_H = 540;
+  const GRID_COLS = 24;
+  const GRID_ROWS = 14;
+  const CELL_W = WORLD_W / GRID_COLS;
+  const CELL_H = WORLD_H / GRID_ROWS;
+
+  // Global simulation configuration state
+  const config = {
+    hollingType: 2,          // 1 (Linear), 2 (Saturating), 3 (Sigmoidal + Refuge)
+    attackSuccess: 0.55,     // p0: 0.15 - 0.95
+    handlingTime: 2.6,       // h in days: 0 - 7.5
+    refugeCover: 0.28,       // 0 - 0.75
+    plantGrowth: 0.070,      // r_V per day
+    plantCapacity: 1.00,     // K_V multiplier (0.40 - 1.80)
+    seasonality: false,
+
+    preyStrategy: "r",       // 'r', 'mid', 'k'
+    preyLitter: 3,
+    preyMating: "polygynous",// 'polygynous', 'monogamous', 'parthenogenesis'
+    preySexRatioF: 0.50,     // primary birth fraction female
+
+    predStrategy: "k",       // 'r', 'mid', 'k'
+    predLitter: 1,
+    predMating: "polygynous" // 'polygynous', 'monogamous'
+  };
+
+  const simState = {
+    day: 0,
+    paused: false,
+    speed: 1,
+    activeTool: "inspect",   // 'inspect', 'addPrey', 'addPred', 'fertilize'
+    activePreset: "equilibrium",
+    showSex: true,
+    showVectors: false,
+    showRefuges: true,
+    chartSexSplit: false,
+    activeChart: "time",
+    selectedId: null,
+    nextId: 1
+  };
+
+  const stats = {
+    birthsPrey: 0,
+    birthsPred: 0,
+    killsSuccess: 0,
+    killsFail: 0,
+    deathsPreyPred: 0,
+    deathsPreyStarve: 0,
+    deathsPreyAge: 0,
+    deathsPreyPath: 0,
+    deathsPredStarve: 0,
+    deathsPredAge: 0,
+    deathsPredPath: 0,
+    // Rolling 4-day window for empirical Holling response measurement
+    winDays: 0,
+    winKills: 0,
+    winPreySum: 0,
+    winPredSum: 0,
+    winSamples: 0,
+    lastPredRate: 0,
+    lastSaturationPct: 0,
+    // Assimilation tracking for Lindeman trophic efficiency
+    vegConsumedEnergy: 0,
+    preyAssimilatedEnergy: 0,
+    predAssimilatedEnergy: 0
+  };
+
+  let grid = [];
+  let organisms = [];
+  let particles = [];
+  let timeHistory = [];
+  let phaseHistory = [];
+  let hollingSamples = [];
+  let lastHistoryDay = -1;
+  let lastChartRedraw = 0;
+
+  // Life-history trade-off calculator (r/K + Smith-Fretwell)
+  function getLifeHistoryParams(species, strategy, litter) {
+    const k = strategy === "r" ? 0.0 : strategy === "mid" ? 0.5 : 1.0;
+    const L = Math.max(1, litter);
+    if (species === "prey") {
+      const maturityAge = 10 + 22 * k;
+      const gestation = 7 + 15 * k;
+      const cooldown = 4 + 9 * k;
+      const lifespan = 85 + 95 * k;
+      const birthEnergy = Math.max(22, Math.min(68, (62 / Math.pow(L, 0.55)) + 10 * k));
+      const mateEnergyThreshold = Math.min(88, 52 + L * 3.8 + k * 8);
+      return { k, maturityAge, gestation, cooldown, lifespan, birthEnergy, mateEnergyThreshold };
+    } else {
+      const maturityAge = 12 + 20 * k;
+      const gestation = 6 + 10 * k;
+      const cooldown = 3 + 8 * k;
+      const lifespan = 150 + 170 * k;
+      const birthEnergy = Math.max(46, Math.min(104, (96 / Math.pow(L, 0.45)) + 12 * k));
+      const mateEnergyThreshold = Math.min(126, 58 + L * 5.0 + k * 8);
+      return { k, maturityAge, gestation, cooldown, lifespan, birthEnergy, mateEnergyThreshold };
+    }
+  }
+
+  function updateTradeoffReadouts() {
+    const p = getLifeHistoryParams("prey", config.preyStrategy, config.preyLitter);
+    document.getElementById("toPreyMat").textContent = `${Math.round(p.maturityAge)} g`;
+    document.getElementById("toPreyGest").textContent = `${Math.round(p.gestation)} g`;
+    document.getElementById("toPreyBaby").textContent = `${Math.round(p.birthEnergy)} E`;
+    document.getElementById("toPreyLife").textContent = `${Math.round(p.lifespan)} g`;
+
+    const pr = getLifeHistoryParams("pred", config.predStrategy, config.predLitter);
+    document.getElementById("toPredMat").textContent = `${Math.round(pr.maturityAge)} g`;
+    document.getElementById("toPredGest").textContent = `${Math.round(pr.gestation)} g`;
+    document.getElementById("toPredBaby").textContent = `${Math.round(pr.birthEnergy)} E`;
+    document.getElementById("toPredLife").textContent = `${Math.round(pr.lifespan)} g`;
+  }
+
+  // Seasonal multiplier S(t)
+  function getSeasonalState() {
+    if (!config.seasonality) {
+      return { name: "Costante", plantMult: 1.0, refugeMult: 1.0, predSightMult: 1.0 };
+    }
+    const phase = ((simState.day % 365) / 365) * Math.PI * 2;
+    // Day 0 = Spring -> Peak Summer at day ~90 -> Autumn ~180 -> Winter trough ~270
+    const wave = Math.sin(phase);
+    const plantMult = 0.72 + 0.44 * (0.5 + 0.5 * wave);     // 0.72 in winter -> 1.16 in summer
+    const refugeMult = 0.70 + 0.40 * (0.5 + 0.5 * wave);    // foliage thicker in summer, woody cover persists in winter
+    const predSightMult = 1.08 - 0.16 * (0.5 + 0.5 * wave); // moderately easier to spot prey in winter
+    const d = simState.day % 365;
+    const name = d < 91 ? "Primavera" : d < 182 ? "Estate" : d < 273 ? "Autunno" : "Inverno";
+    return { name, plantMult, refugeMult, predSightMult };
+  }
+
+  // Build spatial terrain grid (soil fertility + shrub refuges)
+  let bgCacheCanvas = null;
+  function buildTerrain(seed = 1) {
+    grid = [];
+    const refugeCenters = [
+      { x: 0.22 * WORLD_W, y: 0.28 * WORLD_H, r: 95 },
+      { x: 0.74 * WORLD_W, y: 0.25 * WORLD_H, r: 105 },
+      { x: 0.48 * WORLD_W, y: 0.68 * WORLD_H, r: 112 },
+      { x: 0.18 * WORLD_W, y: 0.78 * WORLD_H, r: 85 },
+      { x: 0.82 * WORLD_W, y: 0.74 * WORLD_H, r: 90 }
+    ];
+
+    for (let row = 0; row < GRID_ROWS; row++) {
+      for (let col = 0; col < GRID_COLS; col++) {
+        const cx = (col + 0.5) * CELL_W;
+        const cy = (row + 0.5) * CELL_H;
+        const n1 = Math.sin(col * 0.42 + seed) * Math.cos(row * 0.48 - seed * 0.5);
+        const n2 = Math.sin((col + row) * 0.27 + seed * 1.3);
+        const soilQuality = Math.max(0.45, Math.min(1.38, 0.92 + 0.28 * n1 + 0.16 * n2));
+
+        let refugeRaw = 0;
+        for (const rc of refugeCenters) {
+          const dist = Math.hypot(cx - rc.x, cy - rc.y);
+          if (dist < rc.r) {
+            refugeRaw = Math.max(refugeRaw, 1 - dist / rc.r);
+          }
+        }
+
+        const baseCap = 10.0 * soilQuality;
+        grid.push({
+          row,
+          col,
+          cx,
+          cy,
+          soilQuality,
+          refugeRaw,
+          biomass: baseCap * 0.72 * config.plantCapacity,
+          decompBoost: 0,
+          preyList: [],
+          predList: []
+        });
+      }
+    }
+    renderTerrainCache();
+  }
+
+  function renderTerrainCache() {
+    if (!bgCacheCanvas) {
+      bgCacheCanvas = document.createElement("canvas");
+      bgCacheCanvas.width = WORLD_W;
+      bgCacheCanvas.height = WORLD_H;
+    }
+    const bctx = bgCacheCanvas.getContext("2d");
+    const grad = bctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+    grad.addColorStop(0, "#0c1712");
+    grad.addColorStop(0.5, "#101f18");
+    grad.addColorStop(1, "#0b1511");
+    bctx.fillStyle = grad;
+    bctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Subtle ecological grid & fertility patches
+    for (const cell of grid) {
+      const alpha = (cell.soilQuality - 0.4) * 0.16;
+      bctx.fillStyle = `rgba(34, 197, 94, ${Math.max(0.02, alpha).toFixed(3)})`;
+      bctx.fillRect(cell.col * CELL_W, cell.row * CELL_H, CELL_W + 0.5, CELL_H + 0.5);
+    }
+
+    // Subtle scientific grid hairlines
+    bctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+    bctx.lineWidth = 1;
+    for (let c = 1; c < GRID_COLS; c++) {
+      bctx.beginPath();
+      bctx.moveTo(c * CELL_W, 0);
+      bctx.lineTo(c * CELL_W, WORLD_H);
+      bctx.stroke();
+    }
+    for (let r = 1; r < GRID_ROWS; r++) {
+      bctx.beginPath();
+      bctx.moveTo(0, r * CELL_H);
+      bctx.lineTo(WORLD_W, r * CELL_H);
+      bctx.stroke();
+    }
+  }
+
+  function cellAt(x, y) {
+    const col = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(x / CELL_W)));
+    const row = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(y / CELL_H)));
+    return grid[row * GRID_COLS + col];
+  }
+
+  function spawnParticle(x, y, kind, color) {
+    if (particles.length > 180) return;
+    particles.push({
+      x,
+      y,
+      kind,
+      color,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: kind === "heart" ? -0.9 - Math.random() * 0.6 : (Math.random() - 0.5) * 1.6,
+      life: 1.0,
+      decay: kind === "heart" ? 0.025 : 0.045,
+      size: kind === "heart" ? 12 : 2.6
+    });
+  }
+
+  // Organism constructor
+  function createOrganism({
+    species,
+    x,
+    y,
+    sex,
+    isJuvenile = false,
+    alleles = null,
+    energy = null,
+    age = null
+  }) {
+    const strategy = species === "prey" ? config.preyStrategy : config.predStrategy;
+    const litter = species === "prey" ? config.preyLitter : config.predLitter;
+    const lh = getLifeHistoryParams(species, strategy, litter);
+    const maxEnergy = species === "prey" ? 105 : 165;
+    const initAge = age !== null ? age : isJuvenile ? 0 : lh.maturityAge + 2 + Math.random() * Math.min(75, Math.max(16, lh.lifespan * 0.42 - lh.maturityAge));
+    const initEnergy = energy !== null
+      ? energy
+      : isJuvenile
+        ? lh.birthEnergy
+        : maxEnergy * (0.72 + Math.random() * 0.16);
+
+    const randAllele = () => Math.floor(Math.random() * 6); // 6 distinct immune alleles
+    const genePair = alleles || [randAllele(), randAllele()];
+
+    const angle = Math.random() * Math.PI * 2;
+    const baseSpd = species === "prey" ? 1.4 : 1.65;
+
+    return {
+      id: simState.nextId++,
+      species,
+      sex: sex || (Math.random() < 0.5 ? "F" : "M"),
+      x: Math.max(18, Math.min(WORLD_W - 18, x)),
+      y: Math.max(18, Math.min(WORLD_H - 18, y)),
+      vx: Math.cos(angle) * baseSpd,
+      vy: Math.sin(angle) * baseSpd,
+      angle,
+      age: initAge,
+      energy: initEnergy,
+      maxEnergy,
+      strategy,
+      litterAtBirth: litter,
+      maturityAge: lh.maturityAge,
+      gestationDuration: lh.gestation,
+      postBirthCooldown: lh.cooldown,
+      maxLifespan: lh.lifespan,
+      mateThreshold: lh.mateEnergyThreshold,
+
+      isPregnant: false,
+      gestationLeft: 0,
+      plannedLitter: litter,
+      mateCooldown: isJuvenile ? lh.maturityAge * 0.5 : Math.random() * 3,
+      partnerId: null,
+      partnerAlleles: null,
+      bondTimer: 0,
+
+      handlingLeft: 0,
+      grazeCooldown: 0,
+      infected: false,
+      infectionTimer: 0,
+      alleles: genePair,
+      offspringCount: 0,
+
+      behavior: isJuvenile ? "Giovanile" : "Ricerca",
+      targetX: null,
+      targetY: null,
+      targetKind: null, // 'food', 'mate', 'prey', 'flee'
+      radius: species === "prey" ? 5.8 : 7.8,
+      pulse: Math.random() * Math.PI * 2,
+      alive: true,
+      deathCause: null
+    };
+  }
+
+  function isMature(org) {
+    return org.age >= org.maturityAge;
+  }
+
+  function isSenescent(org) {
+    return org.age >= org.maxLifespan * 0.78;
+  }
+
+  function isReadyToMate(org) {
+    if (!isMature(org) || org.mateCooldown > 0 || org.isPregnant || org.bondTimer > 0) return false;
+    if (org.handlingLeft > 0) return false;
+    return org.energy >= org.mateThreshold;
+  }
+
+  // Helper to get neighbor cells within radius
+  function collectNeighbors(x, y, radius, speciesFilter) {
+    const minC = Math.max(0, Math.floor((x - radius) / CELL_W));
+    const maxC = Math.min(GRID_COLS - 1, Math.floor((x + radius) / CELL_W));
+    const minR = Math.max(0, Math.floor((y - radius) / CELL_H));
+    const maxR = Math.min(GRID_ROWS - 1, Math.floor((y + radius) / CELL_H));
+    const out = [];
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        const list = speciesFilter === "prey" ? grid[r * GRID_COLS + c].preyList : grid[r * GRID_COLS + c].predList;
+        for (let i = 0; i < list.length; i++) out.push(list[i]);
+      }
+    }
+    return out;
+  }
+
+  function steerToward(org, tx, ty, accel) {
+    const dx = tx - org.x;
+    const dy = ty - org.y;
+    const d = Math.hypot(dx, dy) || 1;
+    org.vx += (dx / d) * accel;
+    org.vy += (dy / d) * accel;
+  }
+
+  function stepSimulation(dtDays) {
+    if (dtDays <= 0) return;
+    simState.day += dtDays;
+    const season = getSeasonalState();
+
+    // 1. Rebuild spatial index & update plant logistic growth
+    let totalVeg = 0;
+    let totalVegCap = 0;
+    for (let i = 0; i < grid.length; i++) {
+      const cell = grid[i];
+      cell.preyList.length = 0;
+      cell.predList.length = 0;
+
+      const cap = 10.0 * cell.soilQuality * config.plantCapacity * season.plantMult;
+      const growth =
+        config.plantGrowth *
+        season.plantMult *
+        (cell.biomass + 0.08) *
+        (1 - cell.biomass / Math.max(0.5, cap));
+
+      cell.biomass = Math.max(0.05, Math.min(cap * 1.15, cell.biomass + (growth + cell.decompBoost) * dtDays));
+      cell.decompBoost = Math.max(0, cell.decompBoost - 0.15 * dtDays);
+
+      totalVeg += cell.biomass;
+      totalVegCap += cap;
+    }
+
+    const orgById = new Map();
+    let preyCount = 0;
+    let predCount = 0;
+
+    for (let i = 0; i < organisms.length; i++) {
+      const o = organisms[i];
+      if (!o.alive) continue;
+      orgById.set(o.id, o);
+      const c = cellAt(o.x, o.y);
+      if (o.species === "prey") {
+        c.preyList.push(o);
+        preyCount++;
+      } else {
+        c.predList.push(o);
+        predCount++;
+      }
+    }
+
+    // 2. Step each organism
+    const newborns = [];
+    const preyDensityNorm = preyCount / 38; // Reference half-saturation scale for Holling III
+
+    for (let i = 0; i < organisms.length; i++) {
+      const o = organisms[i];
+      if (!o.alive) continue;
+
+      o.age += dtDays;
+      o.pulse += dtDays * 3.2;
+      if (o.mateCooldown > 0) o.mateCooldown = Math.max(0, o.mateCooldown - dtDays);
+      if (o.bondTimer > 0) o.bondTimer = Math.max(0, o.bondTimer - dtDays);
+      if (o.grazeCooldown > 0) o.grazeCooldown = Math.max(0, o.grazeCooldown - dtDays);
+      if (o.handlingLeft > 0) o.handlingLeft = Math.max(0, o.handlingLeft - dtDays);
+
+      // Natural senescence & maximum lifespan mortality
+      if (o.age > o.maxLifespan) {
+        const ageExcess = o.age - o.maxLifespan;
+        if (Math.random() < 0.08 * (1 + ageExcess * 0.25) * dtDays) {
+          o.alive = false;
+          o.deathCause = "age";
+          if (o.species === "prey") stats.deathsPreyAge++;
+          else stats.deathsPredAge++;
+          cellAt(o.x, o.y).decompBoost += 0.35;
+          continue;
+        }
+      }
+
+      // Pathogen progression & contagious spread (immune heterozygosity protects!)
+      if (o.infected) {
+        o.infectionTimer += dtDays;
+        const isHeterozygote = o.alleles[0] !== o.alleles[1];
+        const resistance = isHeterozygote ? 0.58 : 0.12;
+        if (Math.random() < (0.09 + resistance * 0.14) * dtDays) {
+          o.infected = false;
+          o.infectionTimer = 0;
+        } else {
+          // Spread to nearby conspecifics sharing vulnerable alleles
+          const near = collectNeighbors(o.x, o.y, 20, o.species);
+          for (const other of near) {
+            if (other !== o && other.alive && !other.infected) {
+              const otherHetero = other.alleles[0] !== other.alleles[1];
+              const pCatch = (otherHetero ? 0.035 : 0.14) * dtDays;
+              if (Math.hypot(other.x - o.x, other.y - o.y) < 18 && Math.random() < pCatch) {
+                other.infected = true;
+              }
+            }
+          }
+        }
+      }
+
+      // Metabolism calculation
+      const mature = isMature(o);
+      const senescent = isSenescent(o);
+      let burnRate = o.species === "prey" ? 1.65 : 1.10;
+      if (!mature) burnRate *= 0.65;
+      if (o.isPregnant) burnRate *= 1.12;
+      if (o.infected) burnRate *= 1.85;
+      if (o.handlingLeft > 0) burnRate *= 0.45;
+
+      // Subtle crowding stress if very dense locally
+      const localSame = collectNeighbors(o.x, o.y, 42, o.species).length;
+      if (localSame > (o.species === "prey" ? 6 : 3)) {
+        burnRate += (localSame - (o.species === "prey" ? 6 : 3)) * 0.28;
+      }
+
+      o.targetX = null;
+      o.targetY = null;
+      o.targetKind = null;
+
+      // -------------------------------------------------------------------
+      // PREY BEHAVIOR: Escape Predators -> Forage Plants -> Mate / Parthenogenesis
+      // -------------------------------------------------------------------
+      if (o.species === "prey") {
+        const cell = cellAt(o.x, o.y);
+        const refugeHere = cell.refugeRaw * config.refugeCover * season.refugeMult;
+        const sensePreyR = 92 * (1 - refugeHere * 0.35);
+
+        // 1. Check nearby predators for flight response
+        let nearestPred = null;
+        let minPredDist = sensePreyR;
+        const nearPreds = collectNeighbors(o.x, o.y, sensePreyR, "pred");
+        for (const pred of nearPreds) {
+          if (!pred.alive || pred.handlingLeft > 0) continue;
+          const d = Math.hypot(pred.x - o.x, pred.y - o.y);
+          if (d < minPredDist) {
+            minPredDist = d;
+            nearestPred = pred;
+          }
+        }
+
+        let fleeing = false;
+        if (nearestPred) {
+          fleeing = true;
+          o.behavior = "Fuga";
+          const dx = o.x - nearestPred.x;
+          const dy = o.y - nearestPred.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const jitter = (Math.random() - 0.5) * 0.28;
+          const fleeAng = Math.atan2(dy, dx) + jitter;
+          o.vx += Math.cos(fleeAng) * 0.34;
+          o.vy += Math.sin(fleeAng) * 0.34;
+
+          // Prey under pursuit gravitate slightly toward nearby vegetative refuge cover
+          if (config.refugeCover > 0.05) {
+            let bestRefCell = null;
+            let bestRefScore = cell.refugeRaw;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const rr = cell.row + dr;
+                const cc = cell.col + dc;
+                if (rr >= 0 && rr < GRID_ROWS && cc >= 0 && cc < GRID_COLS) {
+                  const nb = grid[rr * GRID_COLS + cc];
+                  if (nb.refugeRaw > bestRefScore) {
+                    bestRefScore = nb.refugeRaw;
+                    bestRefCell = nb;
+                  }
+                }
+              }
+            }
+            if (bestRefCell) {
+              steerToward(o, bestRefCell.cx, bestRefCell.cy, 0.16 * config.refugeCover);
+            }
+          }
+
+          o.targetX = o.x + (dx / d) * 45;
+          o.targetY = o.y + (dy / d) * 45;
+          o.targetKind = "flee";
+          burnRate *= 1.38;
+        }
+
+        // 2. Reproduction (Parthenogenesis OR Sexual Mating)
+        if (!fleeing && o.sex === "F" && config.preyMating === "parthenogenesis" && isReadyToMate(o)) {
+          o.isPregnant = true;
+          o.gestationLeft = o.gestationDuration;
+          o.plannedLitter = config.preyLitter;
+          o.partnerAlleles = [...o.alleles]; // Clonal
+          o.energy -= 6;
+          o.behavior = "Partenogenesi";
+        } else if (!fleeing && isReadyToMate(o) && o.energy > o.mateThreshold) {
+          // Sexual mate search
+          if (!(o.sex === "F" && config.preyMating === "parthenogenesis")) {
+            const mateR = 175;
+            const nearPrey = collectNeighbors(o.x, o.y, mateR, "prey");
+            let bestMate = null;
+            let minMateD = mateR;
+            for (const other of nearPrey) {
+              if (other === o || !other.alive || other.sex === o.sex || !isReadyToMate(other)) continue;
+              const d = Math.hypot(other.x - o.x, other.y - o.y);
+              if (d < minMateD) {
+                minMateD = d;
+                bestMate = other;
+              }
+            }
+            if (bestMate) {
+              o.behavior = "Corteggiamento";
+              o.targetX = bestMate.x;
+              o.targetY = bestMate.y;
+              o.targetKind = "mate";
+              steerToward(o, bestMate.x, bestMate.y, 0.24);
+              if (minMateD < 14) {
+                const female = o.sex === "F" ? o : bestMate;
+                const male = o.sex === "M" ? o : bestMate;
+                if (!female.isPregnant) {
+                  female.isPregnant = true;
+                  female.gestationLeft = female.gestationDuration;
+                  female.plannedLitter = config.preyLitter;
+                  female.partnerAlleles = [...male.alleles];
+                  female.partnerId = male.id;
+                  female.energy -= 9;
+
+                  male.energy -= 8;
+                  male.offspringCount++;
+                  if (config.preyMating === "monogamous") {
+                    male.bondTimer = female.gestationDuration + 4;
+                    male.partnerId = female.id;
+                  } else {
+                    male.mateCooldown = 2.5;
+                  }
+                  spawnParticle((o.x + bestMate.x) * 0.5, (o.y + bestMate.y) * 0.5, "heart", "#f472b6");
+                }
+              }
+            }
+          }
+        }
+
+        // 3. Foraging for plant biomass
+        if (!fleeing && o.targetKind !== "mate" && o.energy < o.maxEnergy * 0.92) {
+          o.behavior = o.isPregnant ? "Gestazione / Pascolo" : !mature ? "Giovanile / Pascolo" : "Pascolo";
+          // Look at 3x3 surrounding grid cells for lush vegetation
+          let bestCell = cell;
+          let bestScore = cell.biomass;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const nr = cell.row + dr;
+              const nc = cell.col + dc;
+              if (nr < 0 || nr >= GRID_ROWS || nc < 0 || nc >= GRID_COLS) continue;
+              const cand = grid[nr * GRID_COLS + nc];
+              const score = cand.biomass - Math.hypot(dr, dc) * 0.65;
+              if (score > bestScore) {
+                bestScore = score;
+                bestCell = cand;
+              }
+            }
+          }
+          if (bestCell !== cell && bestCell.biomass > 1.2) {
+            steerToward(o, bestCell.cx + (Math.random() - 0.5) * 14, bestCell.cy + (Math.random() - 0.5) * 14, 0.16);
+            o.targetX = bestCell.cx;
+            o.targetY = bestCell.cy;
+            o.targetKind = "food";
+          } else {
+            // Gentle random walk
+            o.vx += (Math.random() - 0.5) * 0.25;
+            o.vy += (Math.random() - 0.5) * 0.25;
+          }
+
+          // Bite plant biomass if available
+          if (o.grazeCooldown <= 0 && cell.biomass > 1.2 && o.energy < o.maxEnergy * 0.94) {
+            const bite = Math.min(cell.biomass * 0.28, 1.35);
+            cell.biomass -= bite;
+            const gained = bite * 5.4;
+            o.energy = Math.min(o.maxEnergy, o.energy + gained);
+            stats.vegConsumedEnergy += bite;
+            stats.preyAssimilatedEnergy += gained;
+            o.grazeCooldown = 0.8;
+          }
+        } else if (!fleeing && o.targetKind !== "mate") {
+          o.behavior = o.isPregnant ? "Gestazione" : "Riposo";
+          o.vx += (Math.random() - 0.5) * 0.18;
+          o.vy += (Math.random() - 0.5) * 0.18;
+        }
+
+        // 4. Gestation & Birth
+        if (o.sex === "F" && o.isPregnant) {
+          o.gestationLeft -= dtDays;
+          if (o.gestationLeft <= 0) {
+            o.isPregnant = false;
+            o.mateCooldown = o.postBirthCooldown;
+            o.partnerId = null;
+
+            const lh = getLifeHistoryParams("prey", config.preyStrategy, o.plannedLitter);
+            const count = Math.max(1, o.plannedLitter);
+            const energyShare = Math.min(o.energy * 0.55, 10 + count * 6.0);
+            o.energy -= energyShare;
+
+            for (let b = 0; b < count; b++) {
+              let childSex = "F";
+              if (config.preyMating !== "parthenogenesis") {
+                childSex = Math.random() < config.preySexRatioF ? "F" : "M";
+              }
+              const pAlleles = o.partnerAlleles || o.alleles;
+              let a0 = o.alleles[Math.random() < 0.5 ? 0 : 1];
+              let a1 = pAlleles[Math.random() < 0.5 ? 0 : 1];
+              if (config.preyMating !== "parthenogenesis" && Math.random() < 0.04) {
+                a1 = Math.floor(Math.random() * 6); // Beneficial sexual mutation
+              }
+              newborns.push(createOrganism({
+                species: "prey",
+                x: o.x + (Math.random() - 0.5) * 16,
+                y: o.y + (Math.random() - 0.5) * 16,
+                sex: childSex,
+                isJuvenile: true,
+                alleles: [a0, a1],
+                energy: lh.birthEnergy
+              }));
+              o.offspringCount++;
+              stats.birthsPrey++;
+            }
+            spawnParticle(o.x, o.y, "sparkle", "#34d399");
+          }
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // PREDATOR BEHAVIOR: Handling/Digesting -> Mating -> Hunting
+      // -------------------------------------------------------------------
+      else {
+        if (o.handlingLeft > 0) {
+          // Handling / Digesting captured prey (Holling II / III saturation mechanism!)
+          o.behavior = `Digestione (${o.handlingLeft.toFixed(1)}g)`;
+          o.vx *= 0.85;
+          o.vy *= 0.85;
+        } else {
+          // Check sexual mating readiness
+          if (isReadyToMate(o) && o.energy > o.mateThreshold) {
+            const mateR = 340;
+            const nearPreds = collectNeighbors(o.x, o.y, mateR, "pred");
+            let bestMate = null;
+            let minMateD = mateR;
+            for (const other of nearPreds) {
+              if (other === o || !other.alive || other.sex === o.sex || !isReadyToMate(other)) continue;
+              const d = Math.hypot(other.x - o.x, other.y - o.y);
+              if (d < minMateD) {
+                minMateD = d;
+                bestMate = other;
+              }
+            }
+            if (bestMate) {
+              o.behavior = "Corteggiamento";
+              o.targetX = bestMate.x;
+              o.targetY = bestMate.y;
+              o.targetKind = "mate";
+              steerToward(o, bestMate.x, bestMate.y, 0.30);
+              if (minMateD < 16) {
+                const female = o.sex === "F" ? o : bestMate;
+                const male = o.sex === "M" ? o : bestMate;
+                // Smooth territorial + prey-availability carrying regulation on predator conception
+                const territoryRivals = collectNeighbors(female.x, female.y, 180, "pred").filter(
+                  (other) => other !== female && other !== male && other.alive && Math.hypot(other.x - female.x, other.y - female.y) < 180
+                ).length;
+                let terrFactor = predCount <= 10 || territoryRivals === 0
+                  ? 1.0
+                  : territoryRivals === 1
+                    ? 0.58
+                    : territoryRivals === 2
+                      ? 0.25
+                      : 0.10;
+                if (predCount >= 17) terrFactor *= 0.45;
+                const preyRatioFactor = predCount <= 10
+                  ? 1.0
+                  : Math.min(1, Math.max(0.35, preyCount / Math.max(1, predCount * 4.8)));
+                const pConceive = terrFactor * preyRatioFactor;
+                if (!female.isPregnant && Math.random() < pConceive) {
+                  female.isPregnant = true;
+                  female.gestationLeft = female.gestationDuration;
+                  female.plannedLitter = config.predLitter;
+                  female.partnerAlleles = [...male.alleles];
+                  female.partnerId = male.id;
+                  female.energy -= 6;
+
+                  male.energy -= 4;
+                  male.offspringCount++;
+                  if (config.predMating === "monogamous") {
+                    male.bondTimer = female.gestationDuration + 6;
+                    male.partnerId = female.id;
+                  } else {
+                    male.mateCooldown = 5;
+                  }
+                  spawnParticle((o.x + bestMate.x) * 0.5, (o.y + bestMate.y) * 0.5, "heart", "#fb7185");
+                } else if (!female.isPregnant) {
+                  // Territorial stress defers breeding cleanly without trapping individuals in courtship
+                  const cd = predCount >= 12 ? 4 : 3;
+                  female.mateCooldown = cd;
+                  male.mateCooldown = cd;
+                }
+              }
+            }
+          }
+
+          // Hunting behavior (modulated by hunger, Holling type, predator interference & prey vulnerability)
+          const weaningAge = o.maturityAge * 0.35;
+          const hungryNeed = o.energy < o.maxEnergy * 0.88;
+          if (o.targetKind !== "mate" && o.age >= weaningAge && hungryNeed) {
+            const nearbyPreds = Math.max(0, collectNeighbors(o.x, o.y, 115, "pred").length - 1);
+            // Beddington-DeAngelis interference dampens hunting when predators crowd locally
+            const interference = 1 / (1 + 0.25 * nearbyPreds);
+            let sightR = 165 * season.predSightMult * interference;
+            // Holling Type III: search image drops sharply at very low prey densities
+            if (config.hollingType === 3) {
+              const searchImage = 0.22 + 0.78 * ((preyDensityNorm * preyDensityNorm) / (0.28 + preyDensityNorm * preyDensityNorm));
+              sightR *= searchImage;
+            }
+
+            const candidates = collectNeighbors(o.x, o.y, sightR, "prey");
+            let bestPrey = null;
+            let bestScore = Infinity;
+
+            for (const p of candidates) {
+              if (!p.alive) continue;
+              const pCell = cellAt(p.x, p.y);
+              const refuge = pCell.refugeRaw * config.refugeCover * season.refugeMult;
+              const effectiveSight = sightR * (1 - refuge * (config.hollingType === 3 ? 0.78 : 0.58));
+              const d = Math.hypot(p.x - o.x, p.y - o.y);
+              if (d < effectiveSight) {
+                // Predators prefer closer & vulnerable (young/senescent/weak) prey
+                const vulnBonus = (!isMature(p) || isSenescent(p) || p.energy < 28) ? 0.72 : 1.0;
+                const score = d * vulnBonus;
+                if (score < bestScore) {
+                  bestScore = score;
+                  bestPrey = p;
+                }
+              }
+            }
+
+            if (bestPrey) {
+              o.behavior = "Inseguimento";
+              o.targetX = bestPrey.x;
+              o.targetY = bestPrey.y;
+              o.targetKind = "prey";
+              const chaseBoost = o.energy < o.maxEnergy * 0.50 ? 0.38 : 0.30;
+              steerToward(o, bestPrey.x, bestPrey.y, chaseBoost);
+              burnRate *= 1.25;
+
+              const distKill = Math.hypot(bestPrey.x - o.x, bestPrey.y - o.y);
+              if (distKill < 15) {
+                const pCell = cellAt(bestPrey.x, bestPrey.y);
+                const refuge = pCell.refugeRaw * config.refugeCover * season.refugeMult;
+                let pCapture = config.attackSuccess * interference;
+                // Variable modifiers: hunger, maturity, vulnerability, refuge
+                if (!mature) pCapture *= 0.72; // Juveniles still learning to hunt
+                if (!isMature(bestPrey) || isSenescent(bestPrey)) pCapture *= 1.25;
+                if (bestPrey.energy < 28) pCapture *= 1.20;
+                pCapture *= 1 - refuge * (config.hollingType === 3 ? 0.72 : 0.48);
+                if (config.hollingType === 3) {
+                  pCapture *= 0.25 + 0.75 * ((preyDensityNorm * preyDensityNorm) / (0.25 + preyDensityNorm * preyDensityNorm));
+                }
+                pCapture = Math.max(0.06, Math.min(0.96, pCapture));
+
+                if (Math.random() < pCapture) {
+                  // Successful predation!
+                  bestPrey.alive = false;
+                  bestPrey.deathCause = "predation";
+                  stats.deathsPreyPred++;
+                  stats.killsSuccess++;
+                  stats.winKills++;
+
+                  const preyCarcass = isMature(bestPrey) ? 52 : 32;
+                  o.energy = Math.min(o.maxEnergy, o.energy + preyCarcass);
+                  stats.predAssimilatedEnergy += preyCarcass;
+                  pCell.decompBoost += 0.28; // Leftover carcass nutrients fertilize soil
+
+                  if (config.hollingType >= 2) {
+                    o.handlingLeft = config.handlingTime;
+                  }
+                  spawnParticle(bestPrey.x, bestPrey.y, "blood", "#f43f5e");
+                } else {
+                  stats.killsFail++;
+                  o.energy -= 1.2;
+                  o.handlingLeft = 0.35; // Brief recovery after missed lunge
+                }
+              }
+            } else {
+              o.behavior = "Pattugliamento";
+              o.vx += (Math.random() - 0.5) * 0.24;
+              o.vy += (Math.random() - 0.5) * 0.24;
+            }
+          } else if (o.targetKind !== "mate") {
+            o.behavior = !mature ? "Cucciolo (Svezzamento)" : o.isPregnant ? "Gestazione" : "Sazio / Riposo";
+            o.vx += (Math.random() - 0.5) * 0.14;
+            o.vy += (Math.random() - 0.5) * 0.14;
+          }
+        }
+
+        // Gestation & Birth (Predator)
+        if (o.sex === "F" && o.isPregnant) {
+          o.gestationLeft -= dtDays;
+          if (o.gestationLeft <= 0) {
+            o.isPregnant = false;
+            o.mateCooldown = o.postBirthCooldown;
+            o.partnerId = null;
+
+            const lh = getLifeHistoryParams("pred", config.predStrategy, o.plannedLitter);
+            const count = Math.max(1, o.plannedLitter);
+            const energyShare = Math.min(o.energy * 0.18, count * 6);
+            o.energy -= energyShare;
+
+            for (let b = 0; b < count; b++) {
+              const childSex = Math.random() < 0.5 ? "F" : "M";
+              const pAlleles = o.partnerAlleles || o.alleles;
+              let a0 = o.alleles[Math.random() < 0.5 ? 0 : 1];
+              let a1 = pAlleles[Math.random() < 0.5 ? 0 : 1];
+              if (Math.random() < 0.04) a1 = Math.floor(Math.random() * 6);
+              newborns.push(createOrganism({
+                species: "pred",
+                x: o.x + (Math.random() - 0.5) * 20,
+                y: o.y + (Math.random() - 0.5) * 20,
+                sex: childSex,
+                isJuvenile: true,
+                alleles: [a0, a1],
+                energy: lh.birthEnergy
+              }));
+              o.offspringCount++;
+              stats.birthsPred++;
+            }
+            spawnParticle(o.x, o.y, "sparkle", "#f472b6");
+          }
+        }
+      }
+
+      // Integrate velocity & position (scaled gently to dtDays)
+      let maxSpd = o.species === "prey"
+        ? (o.targetKind === "flee" ? 2.45 : mature ? 1.65 : 1.30)
+        : (o.targetKind === "prey" ? 3.05 : mature ? 1.95 : 1.35);
+      if (senescent) maxSpd *= 0.78;
+      if (o.energy < o.maxEnergy * 0.16) maxSpd *= 0.80;
+      if (o.handlingLeft > 0) maxSpd *= 0.22;
+
+      const spd = Math.hypot(o.vx, o.vy) || 0.001;
+      if (spd > maxSpd) {
+        o.vx = (o.vx / spd) * maxSpd;
+        o.vy = (o.vy / spd) * maxSpd;
+      }
+
+      const moveScale = dtDays * 10;
+      o.x += o.vx * moveScale;
+      o.y += o.vy * moveScale;
+      o.angle = Math.atan2(o.vy, o.vx);
+
+      // Soft wall rebound
+      const pad = o.radius + 4;
+      if (o.x < pad) { o.x = pad; o.vx = Math.abs(o.vx); }
+      if (o.x > WORLD_W - pad) { o.x = WORLD_W - pad; o.vx = -Math.abs(o.vx); }
+      if (o.y < pad) { o.y = pad; o.vy = Math.abs(o.vy); }
+      if (o.y > WORLD_H - pad) { o.y = WORLD_H - pad; o.vy = -Math.abs(o.vy); }
+
+      // Energy expenditure & starvation check
+      o.energy -= burnRate * dtDays;
+      if (o.energy <= 0) {
+        o.alive = false;
+        o.deathCause = o.infected ? "pathogen" : "starve";
+        if (o.species === "prey") {
+          if (o.infected) stats.deathsPreyPath++;
+          else stats.deathsPreyStarve++;
+        } else {
+          if (o.infected) stats.deathsPredPath++;
+          else stats.deathsPredStarve++;
+        }
+        cellAt(o.x, o.y).decompBoost += 0.4;
+      }
+    }
+
+    // Filter dead & append newborns
+    if (newborns.length > 0 || organisms.some((o) => !o.alive)) {
+      organisms = organisms.filter((o) => o.alive);
+      for (const nb of newborns) organisms.push(nb);
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dtDays * 8;
+      pt.y += pt.vy * dtDays * 8;
+      pt.life -= pt.decay * dtDays * 8;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    // Empirical Holling window tracking (every 3.5 days)
+    stats.winDays += dtDays;
+    stats.winPreySum += preyCount * dtDays;
+    stats.winPredSum += predCount * dtDays;
+    stats.winSamples++;
+    if (stats.winDays >= 3.5) {
+      const avgPrey = stats.winPreySum / stats.winDays;
+      const avgPred = stats.winPredSum / stats.winDays;
+      const empRate = avgPred >= 1 ? stats.winKills / (avgPred * stats.winDays) : 0;
+      stats.lastPredRate = empRate;
+      if (avgPred >= 1 && stats.winPreySum > 0) {
+        hollingSamples.push({ nPrey: avgPrey, rate: empRate });
+        if (hollingSamples.length > 75) hollingSamples.shift();
+      }
+      stats.winDays = 0;
+      stats.winKills = 0;
+      stats.winPreySum = 0;
+      stats.winPredSum = 0;
+      stats.winSamples = 0;
+    }
+
+    // Record historical point every ~1.0 day
+    if (Math.floor(simState.day) > lastHistoryDay) {
+      lastHistoryDay = Math.floor(simState.day);
+      let pM = 0, pF = 0, prM = 0, prF = 0, handlingCnt = 0;
+      for (const o of organisms) {
+        if (o.species === "prey") { if (o.sex === "M") pM++; else pF++; }
+        else {
+          if (o.sex === "M") prM++; else prF++;
+          if (o.handlingLeft > 0) handlingCnt++;
+        }
+      }
+      const vegPct = totalVegCap > 0 ? Math.min(120, (totalVeg / totalVegCap) * 100) : 0;
+      stats.lastSaturationPct = (prM + prF) > 0 ? Math.round((handlingCnt / (prM + prF)) * 100) : 0;
+
+      timeHistory.push({
+        day: lastHistoryDay,
+        vegPct,
+        preyTotal: pM + pF,
+        preyM: pM,
+        preyF: pF,
+        predTotal: prM + prF,
+        predM: prM,
+        predF: prF
+      });
+      if (timeHistory.length > 260) timeHistory.shift();
+
+      phaseHistory.push({ prey: pM + pF, pred: prM + prF });
+      if (phaseHistory.length > 320) phaseHistory.shift();
+    }
+  }
+
+  /* =========================================================================
+     3. PRESET SCENARIOS & DIRECT BIOLOGICAL ACTIONS
+     ========================================================================= */
+
+  function spawnPairs(species, numPairs, cx = null, cy = null, sexOverride = null) {
+    for (let i = 0; i < numPairs; i++) {
+      const bx = cx !== null ? cx : 40 + Math.random() * (WORLD_W - 80);
+      const by = cy !== null ? cy : 40 + Math.random() * (WORLD_H - 80);
+      organisms.push(createOrganism({
+        species,
+        x: bx - 8,
+        y: by - 4,
+        sex: sexOverride || (species === "prey" && config.preyMating === "parthenogenesis" ? "F" : "M")
+      }));
+      organisms.push(createOrganism({
+        species,
+        x: bx + 8,
+        y: by + 4,
+        sex: sexOverride || "F"
+      }));
+    }
+  }
+
+  function applyConfigToControls() {
+    document.querySelector(`input[name="hollingType"][value="${config.hollingType}"]`).checked = true;
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = val;
+        syncRangeControl(el);
+      }
+    };
+    setVal("rngAttackSuccess", Math.round(config.attackSuccess * 100));
+    setVal("rngHandlingTime", config.handlingTime);
+    setVal("rngRefugeCover", Math.round(config.refugeCover * 100));
+    setVal("rngPlantGrowth", config.plantGrowth);
+    setVal("rngPlantCapacity", Math.round(config.plantCapacity * 100));
+    document.getElementById("chkSeasonality").checked = config.seasonality;
+
+    document.querySelector(`input[name="preyStrategy"][value="${config.preyStrategy}"]`).checked = true;
+    setVal("rngPreyLitter", config.preyLitter);
+    document.querySelector(`input[name="preyMating"][value="${config.preyMating}"]`).checked = true;
+    setVal("rngPreySexRatio", Math.round(config.preySexRatioF * 100));
+
+    document.querySelector(`input[name="predStrategy"][value="${config.predStrategy}"]`).checked = true;
+    setVal("rngPredLitter", config.predLitter);
+    document.querySelector(`input[name="predMating"][value="${config.predMating}"]`).checked = true;
+
+    updateTradeoffReadouts();
+  }
+
+  function loadPreset(presetName) {
+    simState.activePreset = presetName;
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.preset === presetName));
+    });
+
+    // Reset defaults cleanly (natural stable equilibrium: Holling III + spatial refuges + territorial predators)
+    Object.assign(config, {
+      hollingType: 3,
+      attackSuccess: 0.45,
+      handlingTime: 3.0,
+      refugeCover: 0.50,
+      plantGrowth: 0.082,
+      plantCapacity: 0.86,
+      seasonality: false,
+      preyStrategy: "r",
+      preyLitter: 3,
+      preyMating: "polygynous",
+      preySexRatioF: 0.50,
+      predStrategy: "mid",
+      predLitter: 1,
+      predMating: "polygynous"
+    });
+
+    let initPreyM = 26, initPreyF = 26, initPredM = 6, initPredF = 6;
+    let clonalStart = false;
+
+    if (presetName === "paradox") {
+      config.hollingType = 2;
+      config.plantGrowth = 0.145;
+      config.plantCapacity = 1.65;
+      config.attackSuccess = 0.80;
+      config.handlingTime = 0.7;
+      config.refugeCover = 0.05;
+      config.predLitter = 2;
+      initPreyM = 28; initPreyF = 28; initPredM = 6; initPredF = 6;
+    } else if (presetName === "rk_inverted") {
+      config.hollingType = 2;
+      config.preyStrategy = "k";
+      config.preyLitter = 1;
+      config.predStrategy = "r";
+      config.predLitter = 3;
+      config.attackSuccess = 0.52;
+      config.handlingTime = 2.2;
+      config.refugeCover = 0.30;
+      initPreyM = 24; initPreyF = 24; initPredM = 4; initPredF = 4;
+    } else if (presetName === "allee") {
+      config.hollingType = 2;
+      config.preyStrategy = "r";
+      config.preyLitter = 2;
+      config.preyMating = "monogamous";
+      config.preySexRatioF = 0.15;
+      config.predMating = "monogamous";
+      config.predLitter = 1;
+      config.attackSuccess = 0.34;
+      config.handlingTime = 3.8;
+      config.refugeCover = 0.50;
+      config.plantCapacity = 1.15;
+      initPreyM = 16; initPreyF = 4; initPredM = 2; initPredF = 2;
+    } else if (presetName === "parthenogenesis") {
+      config.hollingType = 2;
+      config.preyMating = "parthenogenesis";
+      config.preyLitter = 3;
+      config.attackSuccess = 0.54;
+      config.refugeCover = 0.35;
+      initPreyM = 0; initPreyF = 28; initPredM = 5; initPredF = 5;
+      clonalStart = true;
+    } else if (presetName === "seasonal_holling3") {
+      config.hollingType = 3;
+      config.seasonality = true;
+      config.refugeCover = 0.55;
+      config.attackSuccess = 0.52;
+      config.handlingTime = 2.9;
+      config.plantCapacity = 1.00;
+      config.plantGrowth = 0.090;
+      initPreyM = 24; initPreyF = 24; initPredM = 5; initPredF = 5;
+    }
+
+    applyConfigToControls();
+
+    simState.chartSexSplit = presetName === "allee";
+    const chkSexSplit = document.getElementById("chkChartSexSplit");
+    if (chkSexSplit) chkSexSplit.checked = simState.chartSexSplit;
+
+    // Reinitialize world
+    simState.day = 0;
+    lastHistoryDay = -1;
+    organisms = [];
+    particles = [];
+    timeHistory = [];
+    phaseHistory = [];
+    hollingSamples = [];
+    simState.selectedId = null;
+    document.getElementById("bioInspector").hidden = true;
+
+    Object.assign(stats, {
+      birthsPrey: 0, birthsPred: 0, killsSuccess: 0, killsFail: 0,
+      deathsPreyPred: 0, deathsPreyStarve: 0, deathsPreyAge: 0, deathsPreyPath: 0,
+      deathsPredStarve: 0, deathsPredAge: 0, deathsPredPath: 0,
+      winDays: 0, winKills: 0, winPreySum: 0, winPredSum: 0, winSamples: 0,
+      lastPredRate: 0, lastSaturationPct: 0,
+      vegConsumedEnergy: 0, preyAssimilatedEnergy: 0, predAssimilatedEnergy: 0
+    });
+
+    buildTerrain(Math.floor(Math.random() * 100) + 1);
+
+    const sharedCloneAlleles = [1, 2];
+    for (let i = 0; i < initPreyM; i++) {
+      organisms.push(createOrganism({
+        species: "prey",
+        x: 35 + Math.random() * (WORLD_W - 70),
+        y: 35 + Math.random() * (WORLD_H - 70),
+        sex: "M"
+      }));
+    }
+    for (let i = 0; i < initPreyF; i++) {
+      organisms.push(createOrganism({
+        species: "prey",
+        x: 35 + Math.random() * (WORLD_W - 70),
+        y: 35 + Math.random() * (WORLD_H - 70),
+        sex: "F",
+        alleles: clonalStart ? [...sharedCloneAlleles] : null
+      }));
+    }
+    for (let i = 0; i < initPredM; i++) {
+      organisms.push(createOrganism({
+        species: "pred",
+        x: 45 + Math.random() * (WORLD_W - 90),
+        y: 45 + Math.random() * (WORLD_H - 90),
+        sex: "M"
+      }));
+    }
+    for (let i = 0; i < initPredF; i++) {
+      organisms.push(createOrganism({
+        species: "pred",
+        x: 45 + Math.random() * (WORLD_W - 90),
+        y: 45 + Math.random() * (WORLD_H - 90),
+        sex: "F"
+      }));
+    }
+
+    announceLive(`Scenario caricato: ${presetName}`);
+    refreshAllUI(true);
+  }
+
+  /* =========================================================================
+     4. HABITAT & TELEMETRY RENDERING
+     ========================================================================= */
+
+  const habitatCanvas = document.getElementById("habitatCanvas");
+  const hctx = habitatCanvas.getContext("2d");
+
+  function renderHabitat() {
+    if (bgCacheCanvas) {
+      hctx.drawImage(bgCacheCanvas, 0, 0);
+    } else {
+      hctx.fillStyle = "#0d1814";
+      hctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    }
+
+    const season = getSeasonalState();
+
+    // 1. Dynamic vegetation tufts & refuge canopies
+    for (let i = 0; i < grid.length; i++) {
+      const cell = grid[i];
+      const maxCap = 10 * cell.soilQuality * config.plantCapacity * season.plantMult;
+      const ratio = Math.max(0, Math.min(1, cell.biomass / Math.max(1, maxCap)));
+
+      // Refuge zone shading
+      if (simState.showRefuges && cell.refugeRaw > 0.15 && config.refugeCover > 0.04) {
+        const alpha = cell.refugeRaw * config.refugeCover * 0.35;
+        hctx.fillStyle = `rgba(20, 83, 45, ${alpha.toFixed(3)})`;
+        hctx.beginPath();
+        hctx.arc(cell.cx, cell.cy, CELL_W * 0.62, 0, Math.PI * 2);
+        hctx.fill();
+      }
+
+      // Nutrient enrichment halo from decomposition
+      if (cell.decompBoost > 0.03) {
+        hctx.fillStyle = `rgba(163, 230, 53, ${Math.min(0.24, cell.decompBoost * 0.35).toFixed(3)})`;
+        hctx.beginPath();
+        hctx.arc(cell.cx, cell.cy, 15, 0, Math.PI * 2);
+        hctx.fill();
+      }
+
+      // Grass tufts (2 deterministic clusters per cell)
+      if (ratio > 0.06) {
+        const bladeH = 3.5 + ratio * 7.5;
+        const gCol = ratio > 0.65 ? "#84cc16" : ratio > 0.3 ? "#65a30d" : "#4d7c0f";
+        hctx.strokeStyle = gCol;
+        hctx.lineWidth = 1.4;
+        for (let t = 0; t < 2; t++) {
+          const ox = cell.cx + (t === 0 ? -9 : 9) + ((i * 7 + t * 13) % 7) - 3;
+          const oy = cell.cy + (t === 0 ? -6 : 7) + ((i * 11 + t * 5) % 7) - 3;
+          hctx.beginPath();
+          hctx.moveTo(ox, oy);
+          hctx.lineTo(ox - 2.6, oy - bladeH);
+          hctx.moveTo(ox, oy);
+          hctx.lineTo(ox + 0.5, oy - bladeH * 1.15);
+          hctx.moveTo(ox, oy);
+          hctx.lineTo(ox + 3.0, oy - bladeH * 0.9);
+          hctx.stroke();
+        }
+      }
+    }
+
+    // 2. Perception / target vectors (if enabled or selected)
+    for (let i = 0; i < organisms.length; i++) {
+      const o = organisms[i];
+      if (!o.alive) continue;
+      const isSelected = o.id === simState.selectedId;
+      if ((simState.showVectors || isSelected) && o.targetX !== null) {
+        hctx.save();
+        hctx.beginPath();
+        hctx.setLineDash(o.targetKind === "prey" ? [] : [4, 4]);
+        hctx.moveTo(o.x, o.y);
+        hctx.lineTo(o.targetX, o.targetY);
+        hctx.strokeStyle =
+          o.targetKind === "prey" ? "rgba(244, 63, 94, 0.72)"
+          : o.targetKind === "flee" ? "rgba(251, 191, 36, 0.72)"
+          : o.targetKind === "mate" ? "rgba(244, 114, 182, 0.75)"
+          : "rgba(132, 204, 22, 0.45)";
+        hctx.lineWidth = isSelected ? 1.8 : 1.0;
+        hctx.stroke();
+        hctx.restore();
+      }
+    }
+
+    // 3. Draw Organisms with clear species & sex morphology
+    for (let i = 0; i < organisms.length; i++) {
+      const o = organisms[i];
+      if (!o.alive) continue;
+      const mature = isMature(o);
+      const senescent = isSenescent(o);
+      const scale = !mature ? 0.64 : senescent ? 0.94 : 1.0;
+      const r = o.radius * scale;
+
+      hctx.save();
+      hctx.translate(o.x, o.y);
+
+      // Selected tracking reticle
+      if (o.id === simState.selectedId) {
+        hctx.beginPath();
+        hctx.arc(0, 0, r + 9, 0, Math.PI * 2);
+        hctx.strokeStyle = "#38bdf8";
+        hctx.lineWidth = 2;
+        hctx.stroke();
+      }
+
+      // Pregnancy gold gestation ring + progress arc
+      if (o.isPregnant) {
+        const prog = 1 - o.gestationLeft / Math.max(1, o.gestationDuration);
+        hctx.beginPath();
+        hctx.arc(0, 0, r + 4.2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        hctx.strokeStyle = "#fbbf24";
+        hctx.lineWidth = 2.2;
+        hctx.stroke();
+      }
+
+      // Handling / Digesting amber halo for predators
+      if (o.species === "pred" && o.handlingLeft > 0) {
+        hctx.beginPath();
+        hctx.arc(0, 0, r + 4.5, 0, Math.PI * 2);
+        hctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
+        hctx.lineWidth = 1.8;
+        hctx.setLineDash([3, 2]);
+        hctx.stroke();
+        hctx.setLineDash([]);
+      }
+
+      // Infection ring
+      if (o.infected) {
+        hctx.beginPath();
+        hctx.arc(0, 0, r + 5.8, 0, Math.PI * 2);
+        hctx.strokeStyle = "#c084fc";
+        hctx.lineWidth = 1.6;
+        hctx.stroke();
+      }
+
+      hctx.rotate(o.angle);
+
+      if (o.species === "prey") {
+        // Herbivore silhouette: rounded body + ears (+ male antlers/crest)
+        const fill = o.sex === "M" ? "#10b981" : (config.preyMating === "parthenogenesis" ? "#a78bfa" : "#2dd4bf");
+        hctx.fillStyle = fill;
+        hctx.beginPath();
+        hctx.ellipse(0, 0, r * 1.22, r * 0.88, 0, 0, Math.PI * 2);
+        hctx.fill();
+
+        // Ears
+        hctx.beginPath();
+        hctx.ellipse(r * 0.2, -r * 0.78, r * 0.52, r * 0.24, -0.5, 0, Math.PI * 2);
+        hctx.ellipse(r * 0.2, r * 0.78, r * 0.52, r * 0.24, 0.5, 0, Math.PI * 2);
+        hctx.fill();
+
+        if (mature && o.sex === "M") {
+          // Subtle male horns/crest
+          hctx.strokeStyle = "#ecfdf5";
+          hctx.lineWidth = 1.3;
+          hctx.beginPath();
+          hctx.moveTo(r * 0.7, -r * 0.28);
+          hctx.lineTo(r * 1.45, -r * 0.65);
+          hctx.moveTo(r * 0.7, r * 0.28);
+          hctx.lineTo(r * 1.45, r * 0.65);
+          hctx.stroke();
+        } else if (mature && o.sex === "F") {
+          hctx.fillStyle = o.isPregnant ? "#fde047" : "rgba(255,255,255,0.65)";
+          hctx.beginPath();
+          hctx.arc(-r * 0.15, 0, r * 0.34, 0, Math.PI * 2);
+          hctx.fill();
+        }
+      } else {
+        // Predator silhouette: sleek pointed carnivore diamond + tail
+        const fill = o.sex === "M" ? "#f43f5e" : "#ec4899";
+        hctx.fillStyle = fill;
+        hctx.beginPath();
+        hctx.moveTo(r * 1.45, 0);
+        hctx.lineTo(r * 0.1, -r * 0.85);
+        hctx.lineTo(-r * 1.25, -r * 0.42);
+        hctx.lineTo(-r * 1.6, 0);
+        hctx.lineTo(-r * 1.25, r * 0.42);
+        hctx.lineTo(r * 0.1, r * 0.85);
+        hctx.closePath();
+        hctx.fill();
+
+        if (mature && o.sex === "M") {
+          hctx.strokeStyle = "#ffe4e6";
+          hctx.lineWidth = 1.3;
+          hctx.stroke();
+        } else if (mature) {
+          hctx.fillStyle = o.isPregnant ? "#fde047" : "rgba(255,255,255,0.65)";
+          hctx.beginPath();
+          hctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+          hctx.fill();
+        }
+      }
+
+      if (senescent) {
+        hctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+        hctx.lineWidth = 1;
+        hctx.beginPath();
+        hctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+        hctx.stroke();
+      }
+
+      hctx.restore();
+
+      // Sex glyphs (♂/♀) above mature individuals
+      if (simState.showSex && mature) {
+        hctx.font = "700 10px ui-monospace, monospace";
+        hctx.textAlign = "center";
+        hctx.fillStyle = o.sex === "M"
+          ? (o.species === "prey" ? "#6ee7b7" : "#fda4af")
+          : (o.species === "prey" ? "#5eead4" : "#f9a8d4");
+        hctx.fillText(o.sex === "M" ? "♂" : "♀", o.x, o.y - r - 4);
+      }
+    }
+
+    // 4. Particles (hearts, births, predation)
+    for (const pt of particles) {
+      hctx.save();
+      hctx.globalAlpha = Math.max(0, pt.life);
+      if (pt.kind === "heart") {
+        hctx.font = "12px sans-serif";
+        hctx.textAlign = "center";
+        hctx.fillStyle = pt.color;
+        hctx.fillText("♥", pt.x, pt.y);
+      } else {
+        hctx.fillStyle = pt.color;
+        hctx.beginPath();
+        hctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        hctx.fill();
+      }
+      hctx.restore();
+    }
+
+    // 5. Subtle Season Badge on Top-Left of Habitat
+    if (config.seasonality) {
+      hctx.save();
+      hctx.fillStyle = "rgba(10, 18, 15, 0.78)";
+      hctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+      hctx.beginPath();
+      hctx.roundRect(10, 10, 178, 26, 7);
+      hctx.fill();
+      hctx.stroke();
+      hctx.fillStyle = "#e2e8f0";
+      hctx.font = "700 11px system-ui, sans-serif";
+      hctx.fillText(`Stagione: ${season.name} (S=${season.plantMult.toFixed(2)})`, 19, 27);
+      hctx.restore();
+    }
+  }
+
+  /* =========================================================================
+     5. HIGH-DPI SCIENTIFIC CHARTS ENGINE (ZERO EXTERNAL DEPENDENCIES)
+     ========================================================================= */
+
+  let colorProbeEl = null;
+  function resolveCssColor(varName, fallback) {
+    if (!colorProbeEl) {
+      colorProbeEl = document.createElement("span");
+      colorProbeEl.setAttribute("aria-hidden", "true");
+      colorProbeEl.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;";
+      document.body.appendChild(colorProbeEl);
+    }
+    colorProbeEl.style.color = fallback;
+    colorProbeEl.style.color = `var(${varName})`;
+    return getComputedStyle(colorProbeEl).color || fallback;
+  }
+
+  function getThemeColors() {
+    return {
+      text: resolveCssColor("--text-main", "#10211a"),
+      muted: resolveCssColor("--text-muted", "#425c50"),
+      border: resolveCssColor("--border-soft", "#cfddd5"),
+      bg: resolveCssColor("--surface-inset", "#e5ece8"),
+      preyM: resolveCssColor("--c-prey-m", "#047857"),
+      preyF: resolveCssColor("--c-prey-f", "#0d9488"),
+      predM: resolveCssColor("--c-pred-m", "#be123c"),
+      predF: resolveCssColor("--c-pred-f", "#be185d"),
+      plant: resolveCssColor("--c-plant", "#3f6212"),
+      info: resolveCssColor("--c-info", "#0369a1"),
+      gold: resolveCssColor("--c-gestation", "#b45309")
+    };
+  }
+
+  function prepCanvas(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(240, Math.floor(rect.width));
+    const h = Math.max(150, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function renderActiveChart() {
+    const colors = getThemeColors();
+    if (simState.activeChart === "time") drawTimeSeriesChart(colors);
+    else if (simState.activeChart === "phase") drawPhaseChart(colors);
+    else if (simState.activeChart === "holling") drawHollingChart(colors);
+    else if (simState.activeChart === "pyramid") drawPyramidChart(colors);
+  }
+
+  function drawTimeSeriesChart(colors) {
+    const { ctx, w, h } = prepCanvas(document.getElementById("chartCanvasTime"));
+    const padL = 44, padR = 16, padT = 22, padB = 26;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const maxPop = Math.max(
+      40,
+      ...timeHistory.map((d) => Math.max(d.preyTotal, d.predTotal, d.vegPct))
+    );
+    const yMax = Math.ceil(maxPop / 20) * 20;
+
+    // Gridlines & Y ticks
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i <= 4; i++) {
+      const val = (yMax * i) / 4;
+      const y = padT + ph - (ph * i) / 4;
+      ctx.strokeStyle = colors.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + pw, y);
+      ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(String(Math.round(val)), padL - 6, y);
+    }
+
+    // X-axis label
+    ctx.textAlign = "center";
+    ctx.fillStyle = colors.muted;
+    if (timeHistory.length > 1) {
+      ctx.fillText(`Giorno ${timeHistory[0].day}`, padL + 24, h - 10);
+      ctx.fillText(`Giorno ${timeHistory[timeHistory.length - 1].day}`, padL + pw - 28, h - 10);
+    }
+
+    if (timeHistory.length >= 2) {
+      const plotLine = (getter, stroke, width = 2, dashed = false) => {
+        ctx.save();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        timeHistory.forEach((pt, idx) => {
+          const x = padL + (idx / (timeHistory.length - 1)) * pw;
+          const y = padT + ph - (Math.min(yMax, getter(pt)) / yMax) * ph;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      plotLine((d) => d.vegPct, colors.plant, 1.7, true);
+      if (simState.chartSexSplit) {
+        plotLine((d) => d.preyM, colors.preyM, 1.7);
+        plotLine((d) => d.preyF, colors.preyF, 1.7, true);
+        plotLine((d) => d.predM, colors.predM, 1.7);
+        plotLine((d) => d.predF, colors.predF, 1.7, true);
+      } else {
+        plotLine((d) => d.preyTotal, colors.preyM, 2.3);
+        plotLine((d) => d.predTotal, colors.predM, 2.3);
+      }
+    }
+
+    // Legend top
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    const items = simState.chartSexSplit
+      ? [
+          ["Erba %", colors.plant],
+          ["Prede ♂", colors.preyM],
+          ["Prede ♀", colors.preyF],
+          ["Pred. ♂", colors.predM],
+          ["Pred. ♀", colors.predF]
+        ]
+      : [
+          ["Erba (% cap.)", colors.plant],
+          ["Prede Totali", colors.preyM],
+          ["Predatori Totali", colors.predM]
+        ];
+    let lx = padL;
+    for (const [label, col] of items) {
+      ctx.fillStyle = col;
+      ctx.fillRect(lx, 7, 11, 4);
+      ctx.fillStyle = colors.text;
+      ctx.fillText(label, lx + 15, 9);
+      lx += ctx.measureText(label).width + 28;
+    }
+  }
+
+  function drawPhaseChart(colors) {
+    const { ctx, w, h } = prepCanvas(document.getElementById("chartCanvasPhase"));
+    const padL = 48, padR = 20, padT = 20, padB = 34;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const maxPrey = Math.max(60, ...phaseHistory.map((p) => p.prey));
+    const maxPred = Math.max(20, ...phaseHistory.map((p) => p.pred));
+    const xMax = Math.ceil(maxPrey / 20) * 20;
+    const yMax = Math.ceil(maxPred / 10) * 10;
+
+    // Grid
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = 1;
+    ctx.font = "600 10px ui-monospace, monospace";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + ph - (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(String(Math.round((yMax * i) / 4)), padL - 6, y);
+
+      const x = padL + (pw * i) / 4;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(String(Math.round((xMax * i) / 4)), x, padT + ph + 12);
+    }
+
+    // Axis titles
+    ctx.fillStyle = colors.text;
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Densità Prede (N_prede)", padL + pw / 2, h - 7);
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Predatori (N_pred)", 0, 0);
+    ctx.restore();
+
+    if (phaseHistory.length >= 2) {
+      for (let i = 1; i < phaseHistory.length; i++) {
+        const a = phaseHistory[i - 1];
+        const b = phaseHistory[i];
+        const alpha = 0.14 + 0.86 * (i / phaseHistory.length);
+        const ax = padL + (Math.min(xMax, a.prey) / xMax) * pw;
+        const ay = padT + ph - (Math.min(yMax, a.pred) / yMax) * ph;
+        const bx = padL + (Math.min(xMax, b.prey) / xMax) * pw;
+        const by = padT + ph - (Math.min(yMax, b.pred) / yMax) * ph;
+        ctx.strokeStyle = colors.info;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const last = phaseHistory[phaseHistory.length - 1];
+      const lx = padL + (Math.min(xMax, last.prey) / xMax) * pw;
+      const ly = padT + ph - (Math.min(yMax, last.pred) / yMax) * ph;
+      ctx.fillStyle = colors.gold;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = colors.text;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  function drawHollingChart(colors) {
+    const { ctx, w, h } = prepCanvas(document.getElementById("chartCanvasHolling"));
+    const padL = 48, padR = 20, padT = 22, padB = 34;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const xMax = 120;
+    // Calibrate effective encounter coefficient 'a' from habitat parameters
+    const aBase = 0.0082 * config.attackSuccess * (1 - config.refugeCover * 0.45);
+    const hEff = config.hollingType === 1 ? 0 : config.handlingTime;
+
+    const theoRate = (n) => {
+      if (config.hollingType === 1) return aBase * n;
+      if (config.hollingType === 2) return (aBase * n) / (1 + aBase * hEff * n);
+      const n0 = 32;
+      const s = (n * n) / (n0 * n0 + n * n);
+      const aEff = aBase * (0.28 + 0.72 * s);
+      return (aEff * n) / (1 + aEff * hEff * n);
+    };
+
+    const yMax = Math.max(0.45, ...hollingSamples.map((s) => s.rate), theoRate(xMax) * 1.25);
+
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = 1;
+    ctx.font = "600 10px ui-monospace, monospace";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + ph - (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(((yMax * i) / 4).toFixed(2), padL - 6, y);
+
+      const x = padL + (pw * i) / 4;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(String(Math.round((xMax * i) / 4)), x, padT + ph + 12);
+    }
+
+    ctx.fillStyle = colors.text;
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Densità Prede (N_prede)", padL + pw / 2, h - 7);
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Prede / Predatore / Giorno", 0, 0);
+    ctx.restore();
+
+    // Theoretical curve
+    ctx.save();
+    ctx.strokeStyle = colors.predM;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let s = 0; s <= 60; s++) {
+      const n = (xMax * s) / 60;
+      const r = theoRate(n);
+      const px = padL + (n / xMax) * pw;
+      const py = padT + ph - (Math.min(yMax, r) / yMax) * ph;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Empirical samples
+    for (let i = 0; i < hollingSamples.length; i++) {
+      const pt = hollingSamples[i];
+      const alpha = 0.25 + 0.75 * (i / Math.max(1, hollingSamples.length - 1));
+      const px = padL + (Math.min(xMax, pt.nPrey) / xMax) * pw;
+      const py = padT + ph - (Math.min(yMax, pt.rate) / yMax) * ph;
+      ctx.fillStyle = colors.info;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(px, py, i === hollingSamples.length - 1 ? 5 : 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = colors.predM;
+    ctx.fillText(`--- Curva Teorica Holling Tipo ${config.hollingType}`, padL + 6, 11);
+    ctx.fillStyle = colors.info;
+    ctx.fillText("● Misure Empiriche Live", padL + 205, 11);
+  }
+
+  function drawPyramidChart(colors) {
+    const { ctx, w, h } = prepCanvas(document.getElementById("chartCanvasPyramid"));
+
+    // Compute live biomass & age/sex distribution
+    let vegBiomass = 0;
+    for (const c of grid) vegBiomass += c.biomass;
+    let preyBio = 0, predBio = 0;
+    const dem = {
+      prey: { juvM: 0, juvF: 0, adM: 0, adF: 0, senM: 0, senF: 0 },
+      pred: { juvM: 0, juvF: 0, adM: 0, adF: 0, senM: 0, senF: 0 }
+    };
+    for (const o of organisms) {
+      const b = isMature(o) ? (o.species === "prey" ? 12 : 45) : (o.species === "prey" ? 6 : 20);
+      if (o.species === "prey") preyBio += b;
+      else predBio += b;
+
+      const grp = dem[o.species];
+      const stage = !isMature(o) ? "juv" : isSenescent(o) ? "sen" : "ad";
+      grp[stage + o.sex]++;
+    }
+
+    // LEFT HALF: Lindeman Trophic Biomass Pyramid
+    const leftW = w * 0.46;
+    ctx.fillStyle = colors.text;
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Piramide della Biomassa (Livelli Trofici)", leftW / 2, 16);
+
+    const tiers = [
+      { label: `3° Carnivori (${Math.round(predBio)} u)`, val: predBio, col: colors.predM },
+      { label: `2° Erbivori (${Math.round(preyBio)} u)`, val: preyBio, col: colors.preyM },
+      { label: `1° Produttori (${Math.round(vegBiomass)} u)`, val: vegBiomass, col: colors.plant }
+    ];
+    const maxTier = Math.max(100, vegBiomass, preyBio, predBio);
+    const barMaxW = leftW - 32;
+    const tierH = 42;
+    const startY = 40;
+
+    tiers.forEach((t, idx) => {
+      const norm = Math.sqrt(Math.max(0.03, t.val / maxTier));
+      const bw = Math.max(36, norm * barMaxW);
+      const bx = (leftW - bw) / 2;
+      const by = startY + idx * (tierH + 12);
+
+      ctx.fillStyle = t.col;
+      ctx.globalAlpha = 0.24;
+      ctx.fillRect(bx, by, bw, tierH);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = t.col;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, tierH);
+
+      ctx.fillStyle = colors.text;
+      ctx.font = "700 10.5px system-ui, sans-serif";
+      ctx.fillText(t.label, leftW / 2, by + tierH / 2 + 4);
+    });
+
+    // Divider
+    ctx.strokeStyle = colors.border;
+    ctx.beginPath();
+    ctx.moveTo(leftW + 6, 12);
+    ctx.lineTo(leftW + 6, h - 12);
+    ctx.stroke();
+
+    // RIGHT HALF: Population Sex & Age Structure
+    const rx0 = leftW + 22;
+    const rw = w - rx0 - 16;
+    const cx = rx0 + rw / 2;
+    ctx.fillStyle = colors.text;
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Struttura Sesso & Età (♂ sinistra | ♀ destra)", cx, 16);
+
+    const rows = [
+      { lbl: "Pred. Anziani", m: dem.pred.senM, f: dem.pred.senF, cm: colors.predM, cf: colors.predF },
+      { lbl: "Pred. Adulti", m: dem.pred.adM, f: dem.pred.adF, cm: colors.predM, cf: colors.predF },
+      { lbl: "Pred. Cuccioli", m: dem.pred.juvM, f: dem.pred.juvF, cm: colors.predM, cf: colors.predF },
+      { lbl: "Prede Anziane", m: dem.prey.senM, f: dem.prey.senF, cm: colors.preyM, cf: colors.preyF },
+      { lbl: "Prede Adulte", m: dem.prey.adM, f: dem.prey.adF, cm: colors.preyM, cf: colors.preyF },
+      { lbl: "Prede Cuccioli", m: dem.prey.juvM, f: dem.prey.juvF, cm: colors.preyM, cf: colors.preyF }
+    ];
+    const maxSide = Math.max(8, ...rows.flatMap((r) => [r.m, r.f]));
+    const halfMaxW = (rw - 92) / 2;
+    const rowH = 22;
+
+    ctx.strokeStyle = colors.border;
+    ctx.beginPath();
+    ctx.moveTo(cx, 32);
+    ctx.lineTo(cx, 32 + rows.length * (rowH + 6));
+    ctx.stroke();
+
+    rows.forEach((r, idx) => {
+      const y = 34 + idx * (rowH + 6);
+      const mw = (r.m / maxSide) * halfMaxW;
+      const fw = (r.f / maxSide) * halfMaxW;
+
+      ctx.fillStyle = r.cm;
+      ctx.fillRect(cx - mw - 2, y + 3, mw, rowH - 6);
+      ctx.fillStyle = r.cf;
+      ctx.fillRect(cx + 2, y + 3, fw, rowH - 6);
+
+      ctx.font = "600 9.5px ui-monospace, monospace";
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = "right";
+      ctx.fillText(String(r.m), cx - mw - 6, y + rowH / 2 + 3);
+      ctx.textAlign = "left";
+      ctx.fillText(String(r.f), cx + fw + 6, y + rowH / 2 + 3);
+
+      ctx.fillStyle = colors.text;
+      ctx.font = "600 9.5px system-ui, sans-serif";
+      ctx.fillText(r.lbl, rx0 - 4, y + rowH / 2 + 3);
+    });
+  }
+
+  /* =========================================================================
+     6. UI TELEMETRY, LIVE ECOLOGICAL DIAGNOSIS & INSPECTOR
+     ========================================================================= */
+
+  function computeGeneticDiversity(list) {
+    if (list.length === 0) return 0;
+    const counts = [0, 0, 0, 0, 0, 0];
+    let totalAlleles = 0;
+    for (const o of list) {
+      counts[o.alleles[0]]++;
+      counts[o.alleles[1]]++;
+      totalAlleles += 2;
+    }
+    let sumP2 = 0;
+    for (let k = 0; k < counts.length; k++) {
+      const p = counts[k] / totalAlleles;
+      sumP2 += p * p;
+    }
+    return 1 - sumP2;
+  }
+
+  function refreshAllUI(forceChart = false) {
+    let totalVeg = 0, totalCap = 0;
+    const season = getSeasonalState();
+    for (const c of grid) {
+      totalVeg += c.biomass;
+      totalCap += 10 * c.soilQuality * config.plantCapacity * season.plantMult;
+    }
+    const vegPct = totalCap > 0 ? Math.round((totalVeg / totalCap) * 100) : 0;
+
+    const preys = [], preds = [];
+    let preyM = 0, preyF = 0, preyPreg = 0;
+    let predM = 0, predF = 0, predPreg = 0;
+    let maturePreyM = 0, maturePreyF = 0;
+
+    for (const o of organisms) {
+      if (o.species === "prey") {
+        preys.push(o);
+        if (o.sex === "M") { preyM++; if (isMature(o)) maturePreyM++; }
+        else { preyF++; if (isMature(o) && !o.isPregnant) maturePreyF++; }
+        if (o.isPregnant) preyPreg++;
+      } else {
+        preds.push(o);
+        if (o.sex === "M") predM++;
+        else predF++;
+        if (o.isPregnant) predPreg++;
+      }
+    }
+
+    const NePrey = config.preyMating === "parthenogenesis"
+      ? preys.length
+      : (preyM + preyF > 0 ? Math.round((4 * preyM * preyF) / (preyM + preyF)) : 0);
+    const HePrey = computeGeneticDiversity(preys);
+
+    document.getElementById("kpiVegPct").textContent = `${vegPct}%`;
+    document.getElementById("kpiVegSub").textContent = `Biomassa: ${Math.round(totalVeg)} u`;
+
+    document.getElementById("kpiPreyTotal").textContent = String(preys.length);
+    document.getElementById("kpiPreyBreakdown").textContent = `♂${preyM} · ♀${preyF} · Gravide ${preyPreg}`;
+
+    document.getElementById("kpiPredTotal").textContent = String(preds.length);
+    document.getElementById("kpiPredBreakdown").textContent = `♂${predM} · ♀${predF} · Gravide ${predPreg}`;
+
+    document.getElementById("kpiPredRate").textContent = `${stats.lastPredRate.toFixed(2)}/g`;
+    document.getElementById("kpiPredRateSub").textContent = `Saturazione: ${stats.lastSaturationPct}%`;
+
+    document.getElementById("kpiNe").textContent = `Nₑ ${NePrey}`;
+    document.getElementById("kpiGenDiv").textContent = `Diversità Hₑ: ${HePrey.toFixed(2)}`;
+
+    // Cumulative table
+    document.getElementById("statBirths").textContent = `${stats.birthsPrey} / ${stats.birthsPred}`;
+    document.getElementById("statKills").textContent = `${stats.killsSuccess} / ${stats.killsFail}`;
+    document.getElementById("statPreyDeaths").textContent = `${stats.deathsPreyPred} / ${stats.deathsPreyStarve} / ${stats.deathsPreyAge}`;
+    document.getElementById("statPredDeaths").textContent = `${stats.deathsPredStarve} / ${stats.deathsPredAge} / ${stats.deathsPredPath}`;
+
+    const lindeman = stats.preyAssimilatedEnergy > 10
+      ? `${Math.min(99, (stats.predAssimilatedEnergy / stats.preyAssimilatedEnergy) * 100).toFixed(1)}%`
+      : "—";
+    document.getElementById("statLindeman").textContent = lindeman;
+
+    const osrTot = maturePreyM + maturePreyF;
+    const osrPctM = osrTot > 0 ? Math.round((maturePreyM / osrTot) * 100) : 0;
+    document.getElementById("statOsrPrey").textContent = osrTot > 0 ? `${osrPctM}% ♂ / ${100 - osrPctM}% ♀` : "—";
+
+    // Regime diagnosis & narrator
+    let regime = "Equilibrio Dinamico";
+    let severity = "ok";
+    let narrative = "";
+
+    if (preys.length === 0 && preds.length === 0) {
+      regime = "Estinzione Totale";
+      severity = "danger";
+      narrative = "Entrambi i livelli trofici animali si sono estinti; resta solo la crescita logistica dei produttori primari. Usa 'Ripristina' o aggiungi individui.";
+    } else if (preys.length === 0) {
+      regime = "Collasso Prede";
+      severity = "danger";
+      narrative = "Le prede si sono estinte (iper-predazione o carestia). I predatori rimasti stanno esaurendo le riserve metaboliche per assenza di cibo.";
+    } else if (preds.length === 0) {
+      regime = "Rilascio Trofico (Senza Predatori)";
+      severity = "warn";
+      narrative = "Senza controllo top-down dei predatori, gli erbivori crescono fino al limite imposto dalla vegetazione (controllo bottom-up) e possono causare sovrapascolo.";
+    } else if (config.preyMating !== "parthenogenesis" && (preyM === 0 || preyF === 0 || (preys.length < 12 && NePrey < 8))) {
+      regime = "Effetto Allee / Collo Bottiglia Sessuale";
+      severity = "danger";
+      narrative = `La riproduzione sessuata è bloccata o rallentata (♂${preyM}, ♀${preyF}, Nₑ=${NePrey}): gli individui faticano a incontrare un partner fertile prima di esaurire l'energia.`;
+    } else if (vegPct < 24) {
+      regime = "Sovrapascolo (Stress Bottom-Up)";
+      severity = "warn";
+      narrative = "La biomassa vegetale è scesa sotto il 24%: le prede spendono più energia nella ricerca del cibo, riducono la fertilità e diventano più vulnerabili alla caccia.";
+    } else if (stats.lastSaturationPct >= 45 && config.hollingType >= 2) {
+      regime = "Saturazione Predatoria (Holling)";
+      severity = "ok";
+      narrative = `Il ${stats.lastSaturationPct}% dei predatori è in fase di manipolazione/digestione (h=${config.handlingTime.toFixed(1)}g): questo limita naturalmente il tasso di predazione pro capite anche in abbondanza di prede.`;
+    } else if (config.preyMating === "parthenogenesis" && HePrey < 0.28) {
+      regime = "Espansione Clonale (Bassa Hₑ)";
+      severity = "warn";
+      narrative = `La partenogenesi elimina il costo dei maschi accelerando la crescita, ma la diversità genetica immunitaria è bassa (Hₑ=${HePrey.toFixed(2)}): la popolazione è esposta a eventuali patogeni.`;
+    } else {
+      regime = "Cicli Trofici Attivi";
+      severity = "ok";
+      narrative = `Sistema attivo: vegetazione al ${vegPct}%, ${preys.length} prede (${preyPreg} gravide), ${preds.length} predatori con tasso empirico ${stats.lastPredRate.toFixed(2)} prede/pred/giorno.`;
+    }
+
+    const pill = document.getElementById("regimePill");
+    pill.dataset.severity = severity;
+    document.getElementById("regimeText").textContent = `${regime} · Giorno ${Math.floor(simState.day)}`;
+    document.getElementById("narratorBody").textContent = narrative;
+
+    // Update Bio-Inspector if an organism is selected
+    const insp = document.getElementById("bioInspector");
+    if (simState.selectedId !== null) {
+      const sel = organisms.find((o) => o.id === simState.selectedId);
+      if (sel && sel.alive) {
+        insp.hidden = false;
+        const spName = sel.species === "prey" ? "Prede (Erbivoro)" : "Predatore (Carnivoro)";
+        const sexStr = sel.sex === "M" ? "♂ Maschio" : "♀ Femmina";
+        const stageStr = !isMature(sel) ? "Giovanile" : isSenescent(sel) ? "Senescente" : "Adulto Fertile";
+        document.getElementById("inspTitle").textContent = `#${sel.id} · ${spName}`;
+        document.getElementById("inspSpeciesSex").textContent = sexStr;
+        document.getElementById("inspStageAge").textContent = `${stageStr} (${Math.round(sel.age)}g)`;
+        document.getElementById("inspBehavior").textContent = sel.behavior;
+        document.getElementById("inspEnergy").textContent = `${Math.round(sel.energy)} / ${sel.maxEnergy}`;
+        const matMode = sel.species === "prey" ? config.preyMating : config.predMating;
+        document.getElementById("inspStrategy").textContent = `Strat. ${sel.strategy.toUpperCase()} (${matMode.slice(0, 6)})`;
+        document.getElementById("inspRepro").textContent = sel.isPregnant
+          ? `Gravida (${Math.round((1 - sel.gestationLeft / sel.gestationDuration) * 100)}%)`
+          : sel.mateCooldown > 0
+            ? `Refratt. (${sel.mateCooldown.toFixed(1)}g)`
+            : isReadyToMate(sel) ? "Pronto/a" : "Non idoneo";
+        document.getElementById("inspGenetics").textContent = `${sel.offspringCount} figli · [${sel.alleles.join(",")}]`;
+      } else {
+        insp.hidden = true;
+        simState.selectedId = null;
+      }
+    }
+
+    const now = performance.now();
+    if (forceChart || now - lastChartRedraw > 220) {
+      lastChartRedraw = now;
+      renderActiveChart();
+    }
+  }
+
+  /* =========================================================================
+     7. WIRE ALL DOM EVENTS & START SIMULATION LOOP
+     ========================================================================= */
+
+  function bindEvents() {
+    // Initialize range sliders
+    document.querySelectorAll('input[type="range"]').forEach((slider) => {
+      syncRangeControl(slider);
+      slider.addEventListener("input", () => {
+        syncRangeControl(slider);
+        switch (slider.id) {
+          case "rngAttackSuccess": config.attackSuccess = Number(slider.value) / 100; break;
+          case "rngHandlingTime": config.handlingTime = Number(slider.value); break;
+          case "rngRefugeCover": config.refugeCover = Number(slider.value) / 100; break;
+          case "rngPlantGrowth": config.plantGrowth = Number(slider.value); break;
+          case "rngPlantCapacity": config.plantCapacity = Number(slider.value) / 100; break;
+          case "rngPreyLitter": config.preyLitter = Number(slider.value); break;
+          case "rngPreySexRatio": config.preySexRatioF = Number(slider.value) / 100; break;
+          case "rngPredLitter": config.predLitter = Number(slider.value); break;
+        }
+        updateTradeoffReadouts();
+        if (simState.activeChart === "holling") renderActiveChart();
+      });
+    });
+
+    // Radio groups
+    document.querySelectorAll('input[name="hollingType"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        if (r.checked) {
+          config.hollingType = Number(r.value);
+          renderActiveChart();
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="preyStrategy"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        if (r.checked) {
+          config.preyStrategy = r.value;
+          config.preyLitter = r.value === "r" ? 4 : r.value === "mid" ? 2 : 1;
+          const rng = document.getElementById("rngPreyLitter");
+          rng.value = config.preyLitter;
+          syncRangeControl(rng);
+          updateTradeoffReadouts();
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="preyMating"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        if (r.checked) config.preyMating = r.value;
+      });
+    });
+
+    document.querySelectorAll('input[name="predStrategy"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        if (r.checked) {
+          config.predStrategy = r.value;
+          config.predLitter = r.value === "r" ? 3 : r.value === "mid" ? 2 : 1;
+          const rng = document.getElementById("rngPredLitter");
+          rng.value = config.predLitter;
+          syncRangeControl(rng);
+          updateTradeoffReadouts();
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="predMating"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        if (r.checked) config.predMating = r.value;
+      });
+    });
+
+    // Checkboxes
+    document.getElementById("chkSeasonality").addEventListener("change", (e) => {
+      config.seasonality = e.target.checked;
+    });
+    document.getElementById("chkShowSex").addEventListener("change", (e) => {
+      simState.showSex = e.target.checked;
+    });
+    document.getElementById("chkShowVectors").addEventListener("change", (e) => {
+      simState.showVectors = e.target.checked;
+    });
+    document.getElementById("chkShowRefuges").addEventListener("change", (e) => {
+      simState.showRefuges = e.target.checked;
+    });
+    document.getElementById("chkChartSexSplit").addEventListener("change", (e) => {
+      simState.chartSexSplit = e.target.checked;
+      renderActiveChart();
+    });
+
+    // Transport buttons
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    playPauseBtn.addEventListener("click", () => {
+      simState.paused = !simState.paused;
+      playPauseBtn.textContent = simState.paused ? "Riprendi" : "Pausa";
+    });
+
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      simState.paused = true;
+      playPauseBtn.textContent = "Riprendi";
+      for (let k = 0; k < 10; k++) stepSimulation(0.1);
+      renderHabitat();
+      refreshAllUI(true);
+    });
+
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        simState.speed = Number(btn.dataset.speed);
+        document.querySelectorAll(".speed-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+      });
+    });
+
+    // Biome click tools
+    document.querySelectorAll(".tool-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        simState.activeTool = btn.dataset.tool;
+        document.querySelectorAll(".tool-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+      });
+    });
+
+    habitatCanvas.addEventListener("click", (e) => {
+      const rect = habitatCanvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * WORLD_W;
+      const y = ((e.clientY - rect.top) / rect.height) * WORLD_H;
+
+      if (simState.activeTool === "inspect") {
+        let best = null;
+        let bestD = 22;
+        for (const o of organisms) {
+          const d = Math.hypot(o.x - x, o.y - y);
+          if (d < bestD) { bestD = d; best = o; }
+        }
+        simState.selectedId = best ? best.id : null;
+        if (!best) document.getElementById("bioInspector").hidden = true;
+        refreshAllUI(false);
+        renderHabitat();
+      } else if (simState.activeTool === "addPrey") {
+        spawnPairs("prey", 1, x, y);
+        refreshAllUI(true);
+      } else if (simState.activeTool === "addPred") {
+        spawnPairs("pred", 1, x, y);
+        refreshAllUI(true);
+      } else if (simState.activeTool === "fertilize") {
+        for (const c of grid) {
+          if (Math.hypot(c.cx - x, c.cy - y) < 85) {
+            c.decompBoost += 2.2;
+            c.biomass = Math.min(18, c.biomass + 4.5);
+          }
+        }
+        spawnParticle(x, y, "sparkle", "#a3e635");
+        renderHabitat();
+      }
+    });
+
+    document.getElementById("inspCloseBtn").addEventListener("click", () => {
+      simState.selectedId = null;
+      document.getElementById("bioInspector").hidden = true;
+    });
+
+    // Presets & Reset
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => loadPreset(btn.dataset.preset));
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      loadPreset(simState.activePreset);
+    });
+
+    // Quick interventions
+    document.getElementById("btnAddPrey5").addEventListener("click", () => spawnPairs("prey", 5));
+    document.getElementById("btnAddPred2").addEventListener("click", () => spawnPairs("pred", 2));
+    document.getElementById("btnAddPreyF4").addEventListener("click", () => {
+      for (let i = 0; i < 4; i++) {
+        organisms.push(createOrganism({
+          species: "prey",
+          x: 40 + Math.random() * (WORLD_W - 80),
+          y: 40 + Math.random() * (WORLD_H - 80),
+          sex: "F"
+        }));
+      }
+    });
+    document.getElementById("btnAddPreyM4").addEventListener("click", () => {
+      for (let i = 0; i < 4; i++) {
+        organisms.push(createOrganism({
+          species: "prey",
+          x: 40 + Math.random() * (WORLD_W - 80),
+          y: 40 + Math.random() * (WORLD_H - 80),
+          sex: "M"
+        }));
+      }
+    });
+    document.getElementById("btnPathogen").addEventListener("click", () => {
+      const preys = organisms.filter((o) => o.species === "prey" && !o.infected);
+      for (let i = 0; i < Math.min(8, preys.length); i++) {
+        preys[Math.floor(Math.random() * preys.length)].infected = true;
+      }
+      announceLive("Inoculato patogeno selettivo nelle prede.");
+    });
+    document.getElementById("btnDrought").addEventListener("click", () => {
+      for (const c of grid) {
+        c.biomass *= 0.32;
+      }
+      announceLive("Ondata di siccità simulata: biomassa vegetale ridotta.");
+      renderHabitat();
+      refreshAllUI(true);
+    });
+
+    // Tabs
+    initTablist("chartTablist", (tab) => {
+      simState.activeChart = tab.dataset.chart;
+      renderActiveChart();
+    });
+    initTablist("sideTablist");
+
+    window.addEventListener("resize", () => renderActiveChart());
+  }
+
+  // Main animation loop (fixed 0.10-day ecological step invariant across 60Hz/120Hz displays)
+  let lastFrameTime = performance.now();
+  let dayAccum = 0;
+  const FIXED_DT = 0.10;
+  function mainLoop(now) {
+    const rawDt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
+
+    if (!simState.paused) {
+      dayAccum += rawDt * 6.0 * simState.speed;
+      let steps = 0;
+      while (dayAccum >= FIXED_DT && steps < 12) {
+        stepSimulation(FIXED_DT);
+        dayAccum -= FIXED_DT;
+        steps++;
+      }
+      if (steps > 0) refreshAllUI(false);
+    }
+
+    renderHabitat();
+    requestAnimationFrame(mainLoop);
+  }
+
+  // Initialize everything
+  initToggletips();
+  initDialogs();
+  initThemeToggle();
+  bindEvents();
+  loadPreset("equilibrium");
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>
